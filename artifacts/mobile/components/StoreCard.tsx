@@ -43,10 +43,11 @@ export function StoreCard({ item }: StoreCardProps) {
   }
 
   function handleDirections() {
-    if (item.address) {
-      const q = encodeURIComponent(item.address);
-      Linking.openURL(`https://maps.google.com/?q=${q}`);
-    }
+    if (!item.address) return;
+    const dest = encodeURIComponent(item.address);
+    // Opens Google Maps navigation (driving) — works on web, Android, and iOS
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
+    Linking.openURL(url);
   }
 
   const isOnline = item.storeType === "online";
