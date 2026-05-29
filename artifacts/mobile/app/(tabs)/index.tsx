@@ -1,28 +1,316 @@
-import { StyleSheet, Text, View } from "react-native";
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  FlatList,
+  Pressable,
+  Platform,
+} from "react-native";
+import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
+import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { TrendingCard } from "@/components/TrendingCard";
+import { GlassCard } from "@/components/GlassCard";
+import { useColors } from "@/hooks/useColors";
+import { useApp } from "@/context/AppContext";
+import { TRENDING_PRODUCTS, HOME_CATEGORIES } from "@/types";
 
-export default function TabOneScreen() {
+export default function HomeScreen() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { recentSearches } = useApp();
+  const isWeb = Platform.OS === "web";
+  const topPad = isWeb ? 67 : insets.top;
+
+  function handleTrendingPress(name: string) {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push({ pathname: "/(tabs)/search", params: { product: name } });
+  }
+
+  function handleRecentPress(query: {
+    country: string;
+    city: string;
+    area?: string;
+    product: string;
+  }) {
+    router.push({ pathname: "/results", params: query });
+  }
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Replit Agent is building...</Text>
-      <Text style={styles.text}>Your app will appear here once it's ready.</Text>
-    </View>
+    <AnimatedBackground>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: topPad + 16,
+            paddingBottom: isWeb ? 100 : insets.bottom + 100,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={[styles.logo, { color: colors.primary }]}>
+              ShopNear
+            </Text>
+            <Text style={[styles.logoAi, { color: colors.foreground }]}>
+              AI Shopping Assistant
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.aiBadge,
+              {
+                backgroundColor: "rgba(220,38,38,0.15)",
+                borderColor: colors.glassBorder,
+              },
+            ]}
+          >
+            <MaterialCommunityIcons
+              name="robot-excited-outline"
+              size={15}
+              color={colors.primary}
+            />
+            <Text style={[styles.aiBadgeText, { color: colors.primary }]}>
+              Powered by AI
+            </Text>
+          </View>
+        </View>
+
+        {/* Hero Search Bar */}
+        <Pressable
+          style={[
+            styles.heroSearch,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+              borderRadius: colors.radius,
+            },
+          ]}
+          onPress={() => router.push("/(tabs)/search")}
+        >
+          <Ionicons name="search" size={20} color={colors.primary} />
+          <Text style={[styles.heroText, { color: colors.mutedForeground }]}>
+            What are you looking for?
+          </Text>
+          <View style={[styles.aiPill, { backgroundColor: colors.primary }]}>
+            <Text style={styles.aiPillText}>Search</Text>
+          </View>
+        </Pressable>
+
+        {/* Trending */}
+        <View style={styles.section}>
+          <View style={styles.sectionRow}>
+            <MaterialCommunityIcons
+              name="fire"
+              size={18}
+              color={colors.primary}
+            />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
+              Trending Now
+            </Text>
+          </View>
+          <FlatList
+            horizontal
+            data={TRENDING_PRODUCTS}
+            keyExtractor={(i) => i.id}
+            renderItem={({ item }) => (
+              <TrendingCard
+                name={item.name}
+                category={item.category}
+                searches={item.searches}
+                onPress={() => handleTrendingPress(item.name)}
+              />
+            )}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.hList}
+            scrollEnabled
+          />
+        </View>
+
+        {/* Recent Searches */}
+        {recentSearches.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionRow}>
+              <Ionicons
+                name="time-outline"
+                size={17}
+                color={colors.primary}
+              />
+              <Text
+                style={[styles.sectionTitle, { color: colors.foreground }]}
+              >
+                Recent Searches
+              </Text>
+            </View>
+            <View style={styles.recentList}>
+              {recentSearches.slice(0, 5).map((recent) => (
+                <GlassCard
+                  key={recent.id}
+                  onPress={() => handleRecentPress(recent.query)}
+                  noPad
+                >
+                  <View style={styles.recentInner}>
+                    <Ionicons
+                      name="search"
+                      size={15}
+                      color={colors.primary}
+                    />
+                    <View style={styles.recentText}>
+                      <Text
+                        style={[styles.recentProduct, { color: colors.foreground }]}
+                      >
+                        {recent.query.product}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.recentLocation,
+                          { color: colors.mutedForeground },
+                        ]}
+                      >
+                        {recent.query.city}, {recent.query.country}
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="arrow-forward"
+                      size={14}
+                      color={colors.mutedForeground}
+                    />
+                  </View>
+                </GlassCard>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Categories */}
+        <View style={styles.section}>
+          <View style={styles.sectionRow}>
+            <MaterialCommunityIcons
+              name="view-grid-outline"
+              size={17}
+              color={colors.primary}
+            />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
+              Browse Categories
+            </Text>
+          </View>
+          <View style={styles.grid}>
+            {HOME_CATEGORIES.map((cat) => (
+              <Pressable
+                key={cat.id}
+                style={[
+                  styles.catCard,
+                  {
+                    backgroundColor: colors.glassBackground,
+                    borderColor: colors.glassBorder,
+                    borderRadius: colors.radius,
+                  },
+                ]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  router.push({
+                    pathname: "/(tabs)/search",
+                    params: { product: cat.name },
+                  });
+                }}
+              >
+                <MaterialCommunityIcons
+                  name={cat.icon}
+                  size={24}
+                  color={colors.primary}
+                />
+                <Text
+                  style={[styles.catName, { color: colors.foreground }]}
+                >
+                  {cat.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
+    </AnimatedBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  scroll: { flex: 1 },
+  content: { paddingHorizontal: 0 },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    paddingHorizontal: 20,
+    marginBottom: 20,
+  },
+  logo: { fontSize: 30, fontWeight: "800" as const, letterSpacing: -0.8 },
+  logoAi: { fontSize: 13, opacity: 0.6, marginTop: 2 },
+  aiBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  aiBadgeText: { fontSize: 11, fontWeight: "600" as const },
+  heroSearch: {
+    marginHorizontal: 16,
+    marginBottom: 28,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 16,
+    borderWidth: 1,
+  },
+  heroText: { flex: 1, fontSize: 15 },
+  aiPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+  },
+  aiPillText: { color: "#fff", fontSize: 12, fontWeight: "700" as const },
+  section: { marginBottom: 28 },
+  sectionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 20,
+    marginBottom: 14,
+  },
+  sectionTitle: { fontSize: 18, fontWeight: "700" as const, letterSpacing: -0.3 },
+  hList: { paddingLeft: 20 },
+  recentList: { paddingHorizontal: 16, gap: 8 },
+  recentInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 13,
+  },
+  recentText: { flex: 1 },
+  recentProduct: { fontSize: 14, fontWeight: "600" as const },
+  recentLocation: { fontSize: 12, marginTop: 1 },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 16,
+    gap: 10,
+  },
+  catCard: {
+    width: "22%",
+    aspectRatio: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 6,
+    borderWidth: 1,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-  text: {
-    fontSize: 16,
-    textAlign: "center",
-    paddingHorizontal: 20,
-  },
+  catName: { fontSize: 10, fontWeight: "500" as const, textAlign: "center" },
 });

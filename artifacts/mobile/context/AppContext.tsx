@@ -1,0 +1,104 @@
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SavedItem, RecentSearch, SearchQuery } from "@/types";
+
+interface AppContextType {
+  savedItems: SavedItem[];
+  recentSearches: RecentSearch[];
+  saveItem: (item: SavedItem) => void;
+  removeSavedItem: (id: string) => void;
+  isSaved: (id: string) => boolean;
+  addRecentSearch: (query: SearchQuery) => void;
+  clearRecentSearches: () => void;
+}
+
+const AppContext = createContext<AppContextType | null>(null);
+
+const SAVED_KEY = "@shopnear_saved";
+const RECENT_KEY = "@shopnear_recent";
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [savedItems, setSavedItems] = useState<SavedItem[]>([]);
+  const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  async function loadData() {
+    try {
+      const [savedRaw, recentRaw] = await Promise.all([
+        AsyncStorage.getItem(SAVED_KEY),
+        AsyncStorage.getItem(RECENT_KEY),
+      ]);
+      if (savedRaw) setSavedItems(JSON.parse(savedRaw));
+      if (recentRaw) setRecentSearches(JSON.parse(recentRaw));
+    } catch {}
+  }
+
+  function saveItem(item: SavedItem) {
+    setSavedItems((prev) => {
+      const updated = [item, ...prev.filter((s) => s.id !== item.id)];
+      AsyncStorage.setItem(SAVED_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }
+
+  function removeSavedItem(id: string) {
+    setSavedItems((prev) => {
+      const updated = prev.filter((s) => s.id !== id);
+      AsyncStorage.setItem(SAVED_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }
+
+  function isSaved(id: string) {
+    return savedItems.some((s) => s.id === id);
+  }
+
+  function addRecentSearch(query: SearchQuery) {
+    const entry: RecentSearch = {
+      id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+      query,
+      timestamp: Date.now(),
+    };
+    setRecentSearches((prev) => {
+      const updated = [entry, ...prev.slice(0, 9)];
+      AsyncStorage.setItem(RECENT_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }
+
+  function clearRecentSearches() {
+    setRecentSearches([]);
+    AsyncStorage.removeItem(RECENT_KEY);
+  }
+
+  return (
+    <AppContext.Provider
+      value={{
+        savedItems,
+        recentSearches,
+        saveItem,
+        removeSavedItem,
+        isSaved,
+        addRecentSearch,
+        clearRecentSearches,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used within AppProvider");
+  return ctx;
+}

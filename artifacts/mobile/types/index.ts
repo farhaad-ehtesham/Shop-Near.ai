@@ -1,0 +1,87 @@
+export interface StoreResult {
+  id: string;
+  storeName: string;
+  productName: string;
+  price: number | null;
+  currency: string | null;
+  distance: string | null;
+  rating: number | null;
+  reviewCount: number | null;
+  inStock: boolean | null;
+  address: string | null;
+  website: string | null;
+  storeType: "online" | "physical";
+  description: string | null;
+  imageUrl: string | null;
+  deliveryTime: string | null;
+}
+
+export interface SearchQuery {
+  country: string;
+  city: string;
+  area?: string;
+  product: string;
+}
+
+export type FilterType =
+  | "cheapest"
+  | "closest"
+  | "best_rated"
+  | "online_only"
+  | "physical_only"
+  | "fastest_delivery";
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  timestamp: number;
+}
+
+export interface SavedItem {
+  id: string;
+  storeName: string;
+  productName: string;
+  price: number | null;
+  currency: string | null;
+  website: string | null;
+  storeType: "online" | "physical";
+  savedAt: number;
+}
+
+export interface RecentSearch {
+  id: string;
+  query: SearchQuery;
+  timestamp: number;
+}
+
+export const TRENDING_PRODUCTS = [
+  { id: "1", name: "iPhone 16 Pro", category: "Electronics", searches: "12.4k" },
+  { id: "2", name: "Nike Air Max 2025", category: "Footwear", searches: "8.9k" },
+  { id: "3", name: "RTX 5090", category: "PC Parts", searches: "7.2k" },
+  { id: "4", name: "PS5 Pro", category: "Gaming", searches: "6.5k" },
+  { id: "5", name: "Samsung Galaxy S26", category: "Phones", searches: "5.8k" },
+  { id: "6", name: "MacBook M4 Pro", category: "Laptops", searches: "4.1k" },
+  { id: "7", name: "Dyson V15", category: "Home", searches: "3.7k" },
+  { id: "8", name: "AirPods Pro 3", category: "Audio", searches: "3.2k" },
+];
+
+export const FILTER_OPTIONS: { key: FilterType; label: string }[] = [
+  { key: "best_rated", label: "Best Rated" },
+  { key: "cheapest", label: "Cheapest" },
+  { key: "closest", label: "Closest" },
+  { key: "fastest_delivery", label: "Fast Delivery" },
+  { key: "online_only", label: "Online Only" },
+  { key: "physical_only", label: "Physical Stores" },
+];
+
+export const HOME_CATEGORIES = [
+  { id: "1", name: "Electronics", icon: "laptop" as const },
+  { id: "2", name: "Fashion", icon: "hanger" as const },
+  { id: "3", name: "Gaming", icon: "gamepad-variant-outline" as const },
+  { id: "4", name: "Groceries", icon: "food-apple-outline" as const },
+  { id: "5", name: "Sports", icon: "bike" as const },
+  { id: "6", name: "Books", icon: "book-open-variant" as const },
+  { id: "7", name: "Beauty", icon: "face-woman-shimmer-outline" as const },
+  { id: "8", name: "Home", icon: "sofa-outline" as const },
+];
