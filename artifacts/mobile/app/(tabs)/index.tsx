@@ -67,7 +67,7 @@ export default function HomeScreen() {
             style={[
               styles.aiBadge,
               {
-                backgroundColor: "rgba(59,130,246,0.15)",
+                backgroundColor: "rgba(34,197,94,0.15)",
                 borderColor: colors.glassBorder,
               },
             ]}
@@ -107,11 +107,7 @@ export default function HomeScreen() {
         {/* Trending */}
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <MaterialCommunityIcons
-              name="fire"
-              size={18}
-              color={colors.primary}
-            />
+            <MaterialCommunityIcons name="fire" size={18} color={colors.primary} />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               Trending Now
             </Text>
@@ -138,14 +134,8 @@ export default function HomeScreen() {
         {recentSearches.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionRow}>
-              <Ionicons
-                name="time-outline"
-                size={17}
-                color={colors.primary}
-              />
-              <Text
-                style={[styles.sectionTitle, { color: colors.foreground }]}
-              >
+              <Ionicons name="time-outline" size={17} color={colors.primary} />
+              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
                 Recent Searches
               </Text>
             </View>
@@ -157,31 +147,16 @@ export default function HomeScreen() {
                   noPad
                 >
                   <View style={styles.recentInner}>
-                    <Ionicons
-                      name="search"
-                      size={15}
-                      color={colors.primary}
-                    />
+                    <Ionicons name="search" size={15} color={colors.primary} />
                     <View style={styles.recentText}>
-                      <Text
-                        style={[styles.recentProduct, { color: colors.foreground }]}
-                      >
+                      <Text style={[styles.recentProduct, { color: colors.foreground }]}>
                         {recent.query.product}
                       </Text>
-                      <Text
-                        style={[
-                          styles.recentLocation,
-                          { color: colors.mutedForeground },
-                        ]}
-                      >
+                      <Text style={[styles.recentLocation, { color: colors.mutedForeground }]}>
                         {recent.query.city}, {recent.query.country}
                       </Text>
                     </View>
-                    <Ionicons
-                      name="arrow-forward"
-                      size={14}
-                      color={colors.mutedForeground}
-                    />
+                    <Ionicons name="arrow-forward" size={14} color={colors.mutedForeground} />
                   </View>
                 </GlassCard>
               ))}
@@ -192,11 +167,7 @@ export default function HomeScreen() {
         {/* Categories */}
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <MaterialCommunityIcons
-              name="view-grid-outline"
-              size={17}
-              color={colors.primary}
-            />
+            <MaterialCommunityIcons name="view-grid-outline" size={17} color={colors.primary} />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               Browse Categories
             </Text>
@@ -215,22 +186,11 @@ export default function HomeScreen() {
                 ]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  router.push({
-                    pathname: "/(tabs)/search",
-                    params: { product: cat.name },
-                  });
+                  router.push({ pathname: "/(tabs)/search", params: { product: cat.name } });
                 }}
               >
-                <MaterialCommunityIcons
-                  name={cat.icon}
-                  size={24}
-                  color={colors.primary}
-                />
-                <Text
-                  style={[styles.catName, { color: colors.foreground }]}
-                >
-                  {cat.name}
-                </Text>
+                <MaterialCommunityIcons name={cat.icon} size={24} color={colors.primary} />
+                <Text style={[styles.catName, { color: colors.foreground }]}>{cat.name}</Text>
               </Pressable>
             ))}
           </View>
@@ -272,11 +232,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   heroText: { flex: 1, fontSize: 15 },
-  aiPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 14,
-  },
+  aiPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14 },
   aiPillText: { color: "#fff", fontSize: 12, fontWeight: "700" as const },
   section: { marginBottom: 28 },
   sectionRow: {
@@ -298,12 +254,7 @@ const styles = StyleSheet.create({
   recentText: { flex: 1 },
   recentProduct: { fontSize: 14, fontWeight: "600" as const },
   recentLocation: { fontSize: 12, marginTop: 1 },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    paddingHorizontal: 16,
-    gap: 10,
-  },
+  grid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: 10 },
   catCard: {
     width: "22%",
     aspectRatio: 1,

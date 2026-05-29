@@ -61,7 +61,7 @@ export function StoreCard({ item }: StoreCardProps) {
             {
               backgroundColor: isOnline
                 ? "rgba(34,197,94,0.12)"
-                : "rgba(59,130,246,0.12)",
+                : "rgba(34,197,94,0.12)",
             },
           ]}
         >

@@ -26,7 +26,7 @@ export function TrendingCard({ name, category, searches, onPress }: TrendingCard
         },
       ]}
     >
-      <View style={[styles.iconWrap, { backgroundColor: "rgba(59,130,246,0.15)" }]}>
+      <View style={[styles.iconWrap, { backgroundColor: "rgba(34,197,94,0.15)" }]}>
         <MaterialCommunityIcons name="trending-up" size={18} color={colors.primary} />
       </View>
       <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={2}>

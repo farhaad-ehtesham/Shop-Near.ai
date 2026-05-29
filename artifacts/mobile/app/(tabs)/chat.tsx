@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderTopWidth: 1,
-    backgroundColor: "rgba(8,0,0,0.95)",
+    backgroundColor: "rgba(17,19,24,0.97)",
   },
   input: {
     flex: 1,

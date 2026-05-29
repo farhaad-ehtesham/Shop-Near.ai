@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   Pressable,
   Platform,
 } from "react-native";
@@ -17,6 +16,7 @@ import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { SearchInput } from "@/components/SearchInput";
 import { GlassCard } from "@/components/GlassCard";
 import { useColors } from "@/hooks/useColors";
+import { useApp } from "@/context/AppContext";
 
 const SUGGESTIONS = [
   "iPhone 16 Pro",
@@ -32,15 +32,24 @@ export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ product?: string }>();
   const isWeb = Platform.OS === "web";
+  const { savedLocation } = useApp();
 
-  const [country, setCountry] = useState("");
-  const [city, setCity] = useState("");
-  const [area, setArea] = useState("");
+  const [country, setCountry] = useState(savedLocation?.country ?? "");
+  const [city, setCity] = useState(savedLocation?.city ?? "");
+  const [area, setArea] = useState(savedLocation?.area ?? "");
   const [product, setProduct] = useState(params.product ?? "");
 
   useEffect(() => {
     if (params.product) setProduct(params.product);
   }, [params.product]);
+
+  useEffect(() => {
+    if (savedLocation) {
+      setCountry(savedLocation.country);
+      setCity(savedLocation.city);
+      setArea(savedLocation.area ?? "");
+    }
+  }, [savedLocation]);
 
   const canSearch = !!(country.trim() && city.trim() && product.trim());
 
@@ -73,20 +82,25 @@ export default function SearchScreen() {
         showsVerticalScrollIndicator={false}
         bottomOffset={20}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          Find Products
-        </Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>Find Products</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
           Tell AI where you are and what you need
         </Text>
+
+        {savedLocation && (
+          <View style={[styles.savedBanner, { backgroundColor: "rgba(34,197,94,0.1)", borderColor: "rgba(34,197,94,0.25)" }]}>
+            <Ionicons name="location" size={14} color={colors.primary} />
+            <Text style={[styles.savedBannerText, { color: colors.primary }]}>
+              Using your saved location
+            </Text>
+          </View>
+        )}
 
         {/* Location */}
         <GlassCard style={styles.card}>
           <View style={styles.cardHeader}>
             <Ionicons name="location" size={16} color={colors.primary} />
-            <Text style={[styles.cardTitle, { color: colors.foreground }]}>
-              Your Location
-            </Text>
+            <Text style={[styles.cardTitle, { color: colors.foreground }]}>Your Location</Text>
           </View>
           <View style={styles.fields}>
             <View style={styles.row}>
@@ -121,9 +135,7 @@ export default function SearchScreen() {
         <GlassCard style={styles.card}>
           <View style={styles.cardHeader}>
             <Ionicons name="bag-handle" size={16} color={colors.primary} />
-            <Text style={[styles.cardTitle, { color: colors.foreground }]}>
-              What to Buy
-            </Text>
+            <Text style={[styles.cardTitle, { color: colors.foreground }]}>What to Buy</Text>
           </View>
           <SearchInput
             value={product}
@@ -140,9 +152,7 @@ export default function SearchScreen() {
         </GlassCard>
 
         {/* Suggestions */}
-        <Text style={[styles.sugLabel, { color: colors.mutedForeground }]}>
-          Quick searches
-        </Text>
+        <Text style={[styles.sugLabel, { color: colors.mutedForeground }]}>Quick searches</Text>
         <View style={styles.suggestions}>
           {SUGGESTIONS.map((s) => (
             <Pressable
@@ -157,9 +167,7 @@ export default function SearchScreen() {
                 },
               ]}
             >
-              <Text style={[styles.sugText, { color: colors.foreground }]}>
-                {s}
-              </Text>
+              <Text style={[styles.sugText, { color: colors.foreground }]}>{s}</Text>
             </Pressable>
           ))}
         </View>
@@ -171,7 +179,7 @@ export default function SearchScreen() {
           style={[styles.btn, { opacity: canSearch ? 1 : 0.35 }]}
         >
           <LinearGradient
-            colors={["#3b82f6", "#1d4ed8"]}
+            colors={["#22c55e", "#16a34a"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={[styles.btnInner, { borderRadius: colors.radius }]}
@@ -187,13 +195,18 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, gap: 16 },
-  title: {
-    fontSize: 28,
-    fontWeight: "800" as const,
-    letterSpacing: -0.5,
-    marginBottom: 4,
-  },
+  title: { fontSize: 28, fontWeight: "800" as const, letterSpacing: -0.5, marginBottom: 4 },
   subtitle: { fontSize: 14, marginBottom: 4 },
+  savedBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  savedBannerText: { fontSize: 13, fontWeight: "500" as const },
   card: { gap: 12 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
   cardTitle: { fontSize: 15, fontWeight: "600" as const },
