@@ -1,0 +1,326 @@
+Create a modern full-stack web app called **ShopNear AI**.
+
+The purpose of the app is to help users find nearby places to buy products using AI-powered web search.
+
+====================
+CORE IDEA
+=========
+
+The user enters:
+
+1. Their country
+2. Their city/area/location
+3. What they want to buy
+
+The product search can be:
+
+* Very vague:
+
+  * groceries
+  * gaming setup
+  * school supplies
+  * winter clothes
+
+OR very specific:
+
+* Nike Air Flight red and white
+* RTX 5090 graphics card
+* Samsung Galaxy S26 Ultra
+* Logitech G Pro X headset
+
+The app then uses an AI model + web search to:
+
+* Understand the product
+* Search the internet
+* Find nearby stores or online shops available in the user’s area
+* Rank the best options
+* Show prices if available
+* Show distance/location
+* Show ratings if available
+* Show availability if possible
+
+====================
+DESIGN REQUIREMENTS
+===================
+
+Theme:
+
+* Modern AI shopping assistant
+* Main color: RED
+* Dark red gradient background
+* Glassmorphism cards
+* Smooth animations
+* Responsive design for desktop and mobile
+
+UI inspiration:
+
+* futuristic AI assistant
+* clean Apple-like spacing
+* smooth transitions
+* premium modern look
+
+Use:
+
+* React frontend
+* Tailwind CSS
+* Node.js + Express backend
+* PostgreSQL or Supabase database
+
+====================
+MAIN FEATURES
+=============
+
+1. SMART SEARCH
+
+* AI interprets vague searches intelligently
+* Example:
+  "gaming setup" expands into:
+
+  * gaming keyboard
+  * gaming mouse
+  * monitor
+  * PC stores
+
+2. LOCATION SEARCH
+
+* User enters:
+
+  * country
+  * city
+  * area/neighborhood
+
+Optional:
+
+* Browser geolocation support
+
+3. AI WEB SEARCH ENGINE
+   Use:
+
+* OpenAI API OR Groq API
+* Search APIs like:
+
+  * SerpAPI
+  * Tavily
+  * Google Shopping
+  * Bing Search API
+
+AI should:
+
+* summarize search results
+* remove duplicates
+* rank stores by relevance
+* detect likely scams
+* prioritize trusted stores
+
+4. STORE RESULTS PAGE
+   Each result card should show:
+
+* Store name
+* Product name
+* Product image
+* Price
+* Distance
+* Rating
+* In stock / out of stock
+* Website link
+* “Get Directions” button
+* “Buy Online” button
+
+5. INTERACTIVE MAP
+   Integrate:
+
+* Google Maps
+  OR
+* Mapbox
+
+Show:
+
+* nearby stores pinned on map
+* clickable store markers
+
+6. AI SHOPPING ASSISTANT CHAT
+   Include a built-in AI assistant that can:
+
+* recommend alternatives
+* compare products
+* explain differences
+* suggest cheaper options
+* suggest nearby stores
+* answer shopping questions
+
+Example:
+User:
+“Is this shoe good for basketball?”
+
+AI:
+“Yes, because it has ankle support and indoor grip…”
+
+7. FILTERS
+   Allow filtering by:
+
+* cheapest
+* closest
+* best rated
+* fastest delivery
+* online only
+* physical stores only
+
+8. ACCOUNT SYSTEM
+   Add:
+
+* login/signup
+* save favorite products
+* save search history
+* wishlist system
+
+Use:
+
+* JWT auth
+  OR
+* Supabase auth
+
+9. TRENDING PRODUCTS
+   Homepage should include:
+
+* trending products
+* local popular searches
+* AI recommendations
+
+10. PRICE TRACKING
+    Allow users to:
+
+* track product prices
+* receive alerts when price drops
+
+11. MULTI-LANGUAGE SUPPORT
+    Support:
+
+* English
+* Urdu
+* Arabic
+* German
+
+12. SMART PRODUCT MATCHING
+    If exact product unavailable:
+
+* suggest similar alternatives
+* explain differences
+
+====================
+ADVANCED AI FEATURES
+====================
+
+Add:
+
+* AI product comparison
+* AI budget optimizer
+* fake review detection
+* scam website detection
+* AI recommendation engine
+
+Example:
+“If your budget is low, this alternative gives 90% similar performance.”
+
+====================
+DATABASE TABLES
+===============
+
+Create tables for:
+
+* users
+* saved searches
+* favorites
+* product history
+* tracked prices
+* recommendations
+
+====================
+PAGES
+=====
+
+Create:
+
+* Landing page
+* Search page
+* Product results page
+* AI chat page
+* Saved items page
+* Profile/settings page
+
+====================
+LANDING PAGE
+============
+
+Hero section:
+“Find Anything Near You With AI”
+
+Subtext:
+“From groceries to rare sneakers, ShopNear AI searches the web and nearby stores instantly.”
+
+Include:
+
+* animated search bar
+* glowing red accents
+* AI assistant illustration
+* map preview
+
+====================
+ANIMATIONS
+==========
+
+Use:
+
+* Framer Motion
+* smooth hover animations
+* loading skeletons
+* AI typing effect
+
+====================
+API STRUCTURE
+=============
+
+Backend endpoints:
+
+* /search
+* /stores
+* /recommendations
+* /compare
+* /chat
+* /favorites
+* /price-tracking
+
+====================
+BONUS FEATURES
+==============
+
+Add:
+
+* barcode scanner
+* voice search
+* image product search
+* AI outfit suggestions
+* AI shopping planner
+* budget shopping mode
+
+====================
+IMPORTANT
+=========
+
+Generate:
+
+* complete frontend
+* complete backend
+* API integrations
+* responsive UI
+* environment variable setup
+* clean folder structure
+* deployment instructions
+
+Include:
+
+* README.md
+* comments in code
+* setup instructions
+* sample API keys placeholders
+
+Make the app production-ready and visually impressive.
