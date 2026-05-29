@@ -135,7 +135,7 @@ export default function ResultsScreen() {
               style={[
                 styles.countBadge,
                 {
-                  backgroundColor: "rgba(220,38,38,0.15)",
+                  backgroundColor: "rgba(59,130,246,0.15)",
                   borderColor: colors.glassBorder,
                 },
               ]}

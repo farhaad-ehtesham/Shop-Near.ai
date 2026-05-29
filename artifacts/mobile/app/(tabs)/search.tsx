@@ -171,7 +171,7 @@ export default function SearchScreen() {
           style={[styles.btn, { opacity: canSearch ? 1 : 0.35 }]}
         >
           <LinearGradient
-            colors={["#dc2626", "#991b1b"]}
+            colors={["#3b82f6", "#1d4ed8"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={[styles.btnInner, { borderRadius: colors.radius }]}

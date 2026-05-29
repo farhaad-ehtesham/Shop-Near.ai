@@ -60,7 +60,7 @@ export function StoreCard({ item }: StoreCardProps) {
             {
               backgroundColor: isOnline
                 ? "rgba(34,197,94,0.12)"
-                : "rgba(220,38,38,0.12)",
+                : "rgba(59,130,246,0.12)",
             },
           ]}
         >
@@ -154,14 +154,14 @@ export function StoreCard({ item }: StoreCardProps) {
                 style={[
                   styles.dot,
                   {
-                    backgroundColor: item.inStock ? colors.success : "#ef4444",
+                    backgroundColor: item.inStock ? colors.success : colors.destructive,
                   },
                 ]}
               />
               <Text
                 style={[
                   styles.chipText,
-                  { color: item.inStock ? colors.success : "#ef4444" },
+                  { color: item.inStock ? colors.success : colors.destructive },
                 ]}
               >
                 {item.inStock ? "In Stock" : "Out of Stock"}

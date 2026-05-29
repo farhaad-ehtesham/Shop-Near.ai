@@ -26,36 +26,16 @@ export function TrendingCard({ name, category, searches, onPress }: TrendingCard
         },
       ]}
     >
-      <View
-        style={[
-          styles.iconWrap,
-          { backgroundColor: "rgba(220,38,38,0.18)" },
-        ]}
-      >
-        <MaterialCommunityIcons
-          name="trending-up"
-          size={18}
-          color={colors.primary}
-        />
+      <View style={[styles.iconWrap, { backgroundColor: "rgba(59,130,246,0.15)" }]}>
+        <MaterialCommunityIcons name="trending-up" size={18} color={colors.primary} />
       </View>
-      <Text
-        style={[styles.name, { color: colors.foreground }]}
-        numberOfLines={2}
-      >
+      <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={2}>
         {name}
       </Text>
-      <Text style={[styles.category, { color: colors.primary }]}>
-        {category}
-      </Text>
+      <Text style={[styles.category, { color: colors.accent }]}>{category}</Text>
       <View style={styles.searchRow}>
-        <MaterialCommunityIcons
-          name="magnify"
-          size={11}
-          color={colors.mutedForeground}
-        />
-        <Text style={[styles.searches, { color: colors.mutedForeground }]}>
-          {searches}
-        </Text>
+        <MaterialCommunityIcons name="magnify" size={11} color={colors.mutedForeground} />
+        <Text style={[styles.searches, { color: colors.mutedForeground }]}>{searches}</Text>
       </View>
     </Pressable>
   );

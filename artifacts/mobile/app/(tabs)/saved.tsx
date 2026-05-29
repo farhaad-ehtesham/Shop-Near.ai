@@ -40,7 +40,7 @@ export default function SavedScreen() {
               style={[
                 styles.badge,
                 {
-                  backgroundColor: "rgba(220,38,38,0.15)",
+                  backgroundColor: "rgba(59,130,246,0.15)",
                   borderColor: colors.glassBorder,
                 },
               ]}
@@ -87,7 +87,7 @@ export default function SavedScreen() {
                         backgroundColor:
                           item.storeType === "online"
                             ? "rgba(34,197,94,0.12)"
-                            : "rgba(220,38,38,0.12)",
+                            : "rgba(59,130,246,0.12)",
                         borderRadius: 12,
                       },
                     ]}
