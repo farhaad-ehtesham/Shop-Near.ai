@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { openai } from "../lib/openai";
+import { openai, SEARCH_MODEL } from "../lib/openai";
 
 const router = Router();
 
@@ -21,7 +21,7 @@ router.post("/search", async (req, res) => {
 
   try {
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: SEARCH_MODEL,
       max_tokens: 4096,
       messages: [
         {

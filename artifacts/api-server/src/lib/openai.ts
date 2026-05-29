@@ -1,10 +1,9 @@
 import OpenAI from "openai";
 
-const baseURL = process.env["AI_INTEGRATIONS_OPENAI_BASE_URL"];
-const integrationKey = process.env["AI_INTEGRATIONS_OPENAI_API_KEY"];
-const directKey = process.env["OPENAI_API_KEY"];
-
 export const openai = new OpenAI({
-  apiKey: integrationKey ?? directKey ?? "missing-key",
-  ...(baseURL ? { baseURL } : {}),
+  apiKey: process.env["GROQ_API_KEY"] ?? "missing-key",
+  baseURL: "https://api.groq.com/openai/v1",
 });
+
+export const CHAT_MODEL = "llama-3.3-70b-versatile";
+export const SEARCH_MODEL = "llama-3.3-70b-versatile";
