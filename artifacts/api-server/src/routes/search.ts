@@ -3,13 +3,43 @@ import { openai, SEARCH_MODEL } from "../lib/openai";
 
 const router = Router();
 
+const CLOTHING_KEYWORDS = [
+  "shirt", "t-shirt", "tshirt", "blouse", "top", "hoodie", "jacket", "coat",
+  "sweater", "dress", "skirt", "pants", "jeans", "shorts", "suit", "blazer",
+  "trousers", "leggings", "underwear", "bra", "sock", "socks", "clothing",
+  "clothes", "outfit", "apparel", "wear", "fashion",
+];
+
+const SHOE_KEYWORDS = [
+  "shoe", "shoes", "sneaker", "sneakers", "boot", "boots", "heel", "heels",
+  "sandal", "sandals", "trainer", "trainers", "loafer", "loafers", "slipper",
+  "slippers", "nike", "adidas", "puma", "converse", "vans", "footwear",
+];
+
+function isClothingSearch(product: string): boolean {
+  const lower = product.toLowerCase();
+  return CLOTHING_KEYWORDS.some((kw) => lower.includes(kw));
+}
+
+function isShoeSearch(product: string): boolean {
+  const lower = product.toLowerCase();
+  return SHOE_KEYWORDS.some((kw) => lower.includes(kw));
+}
+
 router.post("/search", async (req, res) => {
-  const { country, city, area, product, filters } = req.body as {
+  const { country, city, area, product, filters, measurements } = req.body as {
     country?: string;
     city?: string;
     area?: string;
     product?: string;
     filters?: string[];
+    measurements?: {
+      age?: number;
+      shoeSize?: string;
+      shirtSize?: string;
+      waistSize?: string;
+      height?: string;
+    };
   };
 
   if (!country || !city || !product) {
@@ -18,6 +48,23 @@ router.post("/search", async (req, res) => {
   }
 
   const location = [area, city, country].filter(Boolean).join(", ");
+  const wantsClosest = filters?.includes("closest");
+  const isClothing = isClothingSearch(product);
+  const isShoe = isShoeSearch(product);
+  const hasMeasurements = measurements && Object.keys(measurements).length > 0;
+
+  let sizeContext = "";
+  if (hasMeasurements && (isClothing || isShoe)) {
+    const parts: string[] = [];
+    if (isShoe && measurements.shoeSize) parts.push(`shoe size: ${measurements.shoeSize}`);
+    if (isClothing && measurements.shirtSize) parts.push(`shirt/top size: ${measurements.shirtSize}`);
+    if (isClothing && measurements.waistSize) parts.push(`waist: ${measurements.waistSize}`);
+    if (measurements.height) parts.push(`height: ${measurements.height}`);
+    if (measurements.age) parts.push(`age: ${measurements.age}`);
+    if (parts.length > 0) {
+      sizeContext = `\n\nUSER MEASUREMENTS: ${parts.join(", ")}. IMPORTANT: Only include products that are available in these exact sizes. Set inStock based on size availability. Mention the size in the productName (e.g. "Nike Air Max - Size 10") and note size availability in description.`;
+    }
+  }
 
   try {
     const completion = await openai.chat.completions.create({
@@ -35,40 +82,47 @@ Return ONLY a valid JSON object with this exact structure:
     {
       "id": "store_1",
       "storeName": "Store Name",
-      "productName": "Full Product Name with model",
+      "productName": "Full Product Name with model/variant",
       "price": 299.99,
       "currency": "USD",
-      "distance": "1.2 km",
+      "distanceKm": 1.2,
+      "distance": "1.2 km away",
       "rating": 4.5,
       "reviewCount": 1250,
       "inStock": true,
-      "address": "123 Main St, City",
+      "address": "123 Main St, Neighbourhood, City",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=123+Main+St+City",
       "website": "https://example.com",
       "storeType": "physical",
-      "description": "Brief description of the store or deal",
+      "description": "Brief description, mention specific location landmark, deal, or stock status",
       "imageUrl": null,
       "deliveryTime": null
     }
   ]
 }
 
-Rules:
-- Generate 6-8 realistic results for the given location
-- Mix physical stores (3-4) and online shops (2-3)
-- Use real-sounding local store names for the city/country (not fictional ones)
-- Include major online retailers that ship to that region (Amazon, eBay etc.)
+ORDERING RULES (critical):
+1. Physical stores: sort by distanceKm ascending (closest first — the user wants the nearest option)
+2. Physical store distances must be realistic for the city (0.3 km – 15 km range); use actual neighbourhood knowledge
+3. Online stores: list after all physical stores, sorted by price ascending
+4. Do NOT mix physical and online — physical first, then online
+
+GENERAL RULES:
+- Generate 4-5 physical stores + 2-3 online shops = 7-8 total results
+- Use real-sounding store names that actually exist or plausibly exist in that city/country
+- Include well-known chains AND local stores for the city
+- Include major online retailers that ship to that region (Amazon, eBay, etc.)
 - Prices must be realistic in local currency for that country
 - Use null for truly unknown values (not empty strings)
 - storeType must be "physical" or "online"
-- distance must be null for online stores
-- deliveryTime is only for online stores
-- Sort: most relevant/trusted stores first
-- If product is vague (e.g. "gaming setup"), intelligently interpret and list relevant stores
-- Warn about unreliable stores in description if applicable`,
+- distanceKm and distance must be null for online stores
+- deliveryTime is only for online stores (e.g. "2-3 business days")
+- mapUrl: for physical stores, build a Google Maps search URL for the address; null for online
+- Warn about unreliable stores in description if applicable${sizeContext}`,
         },
         {
           role: "user",
-          content: `Find "${product}" near ${location}.${filters?.length ? ` Preferred: ${filters.join(", ")}.` : ""}`,
+          content: `Find "${product}" near ${location}.${filters?.length ? ` User preferences: ${filters.join(", ")}.` : ""}${wantsClosest ? " PRIORITISE the stores closest to the user." : ""}`,
         },
       ],
       response_format: { type: "json_object" },
@@ -84,7 +138,7 @@ Rules:
     res.json(parsed);
   } catch (error) {
     req.log.error({ error }, "Search error");
-    res.status(500).json({ error: "Search failed. Please check your OpenAI API key." });
+    res.status(500).json({ error: "Search failed." });
   }
 });
 

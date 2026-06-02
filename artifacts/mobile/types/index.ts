@@ -4,16 +4,26 @@ export interface StoreResult {
   productName: string;
   price: number | null;
   currency: string | null;
+  distanceKm: number | null;
   distance: string | null;
   rating: number | null;
   reviewCount: number | null;
   inStock: boolean | null;
   address: string | null;
+  mapUrl: string | null;
   website: string | null;
   storeType: "online" | "physical";
   description: string | null;
   imageUrl: string | null;
   deliveryTime: string | null;
+}
+
+export interface UserMeasurements {
+  age?: string;
+  shoeSize?: string;
+  shirtSize?: string;
+  waistSize?: string;
+  height?: string;
 }
 
 export interface SearchQuery {
