@@ -26,6 +26,10 @@ function isShoeSearch(product: string): boolean {
   return SHOE_KEYWORDS.some((kw) => lower.includes(kw));
 }
 
+function productImageKeyword(product: string): string {
+  return encodeURIComponent(product.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim().replace(/\s+/g, ","));
+}
+
 router.post("/search", async (req, res) => {
   const { country, city, area, product, filters, measurements } = req.body as {
     country?: string;
@@ -52,6 +56,8 @@ router.post("/search", async (req, res) => {
   const isClothing = isClothingSearch(product);
   const isShoe = isShoeSearch(product);
   const hasMeasurements = measurements && Object.keys(measurements).length > 0;
+
+  const fallbackImageUrl = `https://loremflickr.com/300/300/${productImageKeyword(product)},product`;
 
   let sizeContext = "";
   if (hasMeasurements && (isClothing || isShoe)) {
@@ -95,11 +101,23 @@ Return ONLY a valid JSON object with this exact structure:
       "website": "https://example.com",
       "storeType": "physical",
       "description": "Brief description, mention specific location landmark, deal, or stock status",
-      "imageUrl": null,
+      "imageUrl": "https://loremflickr.com/300/300/iphone,smartphone,product",
       "deliveryTime": null
     }
   ]
 }
+
+IMAGE URL RULES (very important):
+- imageUrl must NEVER be null — always provide a working image URL
+- For well-known branded products (iPhone, Nike, Samsung, etc.) use a real image URL from the manufacturer or retailer's CDN if you know it with certainty
+- Otherwise use loremflickr with relevant keywords: https://loremflickr.com/300/300/{keyword1},{keyword2},product
+- Examples:
+  * Knives: https://loremflickr.com/300/300/knife,kitchen,product
+  * iPhone 16: https://loremflickr.com/300/300/iphone,smartphone,product
+  * Nike Air Max: https://loremflickr.com/300/300/nike,sneaker,shoe
+  * Sofa: https://loremflickr.com/300/300/sofa,furniture,product
+  * Gaming keyboard: https://loremflickr.com/300/300/keyboard,gaming,product
+- Use 2–3 specific descriptive keywords in the loremflickr URL matching the exact product
 
 ORDERING RULES (critical):
 1. Physical stores: sort by distanceKm ascending (closest first — the user wants the nearest option)
@@ -113,7 +131,7 @@ GENERAL RULES:
 - Include well-known chains AND local stores for the city
 - Include major online retailers that ship to that region (Amazon, eBay, etc.)
 - Prices must be realistic in local currency for that country
-- Use null for truly unknown values (not empty strings)
+- Use null for truly unknown values (not empty strings) — except imageUrl which must always have a value
 - storeType must be "physical" or "online"
 - distanceKm and distance must be null for online stores
 - deliveryTime is only for online stores (e.g. "2-3 business days")
@@ -135,6 +153,15 @@ GENERAL RULES:
     }
 
     const parsed = JSON.parse(content);
+
+    // Ensure every result has an imageUrl — apply server-side fallback
+    if (Array.isArray(parsed.results)) {
+      parsed.results = parsed.results.map((r: any) => ({
+        ...r,
+        imageUrl: r.imageUrl ?? fallbackImageUrl,
+      }));
+    }
+
     res.json(parsed);
   } catch (error) {
     req.log.error({ error }, "Search error");

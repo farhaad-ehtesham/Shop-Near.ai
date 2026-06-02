@@ -73,7 +73,7 @@ export default function HomeScreen() {
             ]}
           >
             <MaterialCommunityIcons
-              name="robot-excited-outline"
+              name="robot-outline"
               size={15}
               color={colors.primary}
             />
@@ -167,7 +167,7 @@ export default function HomeScreen() {
         {/* Categories */}
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <MaterialCommunityIcons name="view-grid-outline" size={17} color={colors.mutedForeground} />
+            <Ionicons name="grid-outline" size={17} color={colors.mutedForeground} />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               Browse Categories
             </Text>

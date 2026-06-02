@@ -1,5 +1,5 @@
-import React from "react";
-import { View, Text, StyleSheet, Pressable, Linking, Alert, Platform } from "react-native";
+import React, { useState } from "react";
+import { View, Text, StyleSheet, Pressable, Linking, Alert, Platform, Image } from "react-native";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { GlassCard } from "./GlassCard";
@@ -15,6 +15,7 @@ export function StoreCard({ item }: StoreCardProps) {
   const colors = useColors();
   const { saveItem, removeSavedItem, isSaved } = useApp();
   const saved = isSaved(item.id);
+  const [imgError, setImgError] = useState(false);
 
   function handleSave() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -60,51 +61,93 @@ export function StoreCard({ item }: StoreCardProps) {
   }
 
   const isOnline = item.storeType === "online";
+  const showImage = !!(item.imageUrl);
 
   return (
     <GlassCard style={styles.card} noPad>
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <View
-            style={[
-              styles.typeBadge,
-              {
-                backgroundColor: isOnline
-                  ? "rgba(59,130,246,0.12)"
-                  : "rgba(255,255,255,0.07)",
-              },
-            ]}
-          >
-            <Ionicons
-              name={isOnline ? "globe-outline" : "storefront-outline"}
-              size={11}
-              color={isOnline ? colors.accent : colors.mutedForeground}
-            />
-            <Text
-              style={[
-                styles.badgeText,
-                { color: isOnline ? colors.accent : colors.mutedForeground },
-              ]}
-            >
-              {isOnline ? "Online" : "Physical"}
+      {/* Product image strip */}
+      <View style={[styles.imageStrip, { backgroundColor: "rgba(255,255,255,0.04)", borderBottomColor: colors.border }]}>
+        {showImage && !imgError ? (
+          <Image
+            source={{ uri: item.imageUrl! }}
+            style={styles.productImage}
+            resizeMode="cover"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <View style={[styles.imgPlaceholder, { backgroundColor: "rgba(255,255,255,0.04)" }]}>
+            <Ionicons name="image-outline" size={24} color={colors.mutedForeground} />
+            <Text style={[styles.imgPlaceholderText, { color: colors.mutedForeground }]}>
+              Picture not available
             </Text>
           </View>
-          {!isOnline && item.distance && (
-            <View style={[styles.distBadge, { backgroundColor: "rgba(34,197,94,0.1)" }]}>
-              <Ionicons name="navigate" size={10} color={colors.primary} />
-              <Text style={[styles.distText, { color: colors.primary }]}>{item.distance}</Text>
-            </View>
-          )}
-        </View>
-        <Pressable onPress={handleSave} hitSlop={10}>
-          <Ionicons
-            name={saved ? "bookmark" : "bookmark-outline"}
-            size={20}
-            color={saved ? colors.warning : colors.mutedForeground}
-          />
+        )}
+
+        {/* Bookmark overlay */}
+        <Pressable onPress={handleSave} style={styles.bookmarkBtn} hitSlop={10}>
+          <View style={[styles.bookmarkBg, { backgroundColor: "rgba(0,0,0,0.55)" }]}>
+            <Ionicons
+              name={saved ? "bookmark" : "bookmark-outline"}
+              size={18}
+              color={saved ? colors.warning : "#fff"}
+            />
+          </View>
         </Pressable>
       </View>
 
+      {/* Badges row */}
+      <View style={styles.badgeRow}>
+        <View
+          style={[
+            styles.typeBadge,
+            {
+              backgroundColor: isOnline
+                ? "rgba(59,130,246,0.12)"
+                : "rgba(255,255,255,0.07)",
+            },
+          ]}
+        >
+          <Ionicons
+            name={isOnline ? "globe-outline" : "storefront-outline"}
+            size={11}
+            color={isOnline ? colors.accent : colors.mutedForeground}
+          />
+          <Text
+            style={[
+              styles.badgeText,
+              { color: isOnline ? colors.accent : colors.mutedForeground },
+            ]}
+          >
+            {isOnline ? "Online" : "Physical"}
+          </Text>
+        </View>
+        {!isOnline && item.distance && (
+          <View style={[styles.distBadge, { backgroundColor: "rgba(34,197,94,0.1)" }]}>
+            <Ionicons name="navigate" size={10} color={colors.primary} />
+            <Text style={[styles.distText, { color: colors.primary }]}>{item.distance}</Text>
+          </View>
+        )}
+        {item.inStock != null && (
+          <View style={styles.stockChip}>
+            <View
+              style={[
+                styles.dot,
+                { backgroundColor: item.inStock ? "#22c55e" : colors.destructive },
+              ]}
+            />
+            <Text
+              style={[
+                styles.stockText,
+                { color: item.inStock ? "#22c55e" : colors.destructive },
+              ]}
+            >
+              {item.inStock ? "In Stock" : "Out of Stock"}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {/* Body */}
       <View style={styles.body}>
         <Text style={[styles.storeName, { color: colors.foreground }]} numberOfLines={1}>
           {item.storeName}
@@ -136,42 +179,23 @@ export function StoreCard({ item }: StoreCardProps) {
           )}
         </View>
 
-        <View style={styles.chips}>
-          {item.deliveryTime && (
-            <View style={styles.chip}>
-              <Feather name="clock" size={12} color={colors.mutedForeground} />
-              <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
-                {item.deliveryTime}
-              </Text>
-            </View>
-          )}
-          {item.inStock != null && (
-            <View style={styles.chip}>
-              <View
-                style={[
-                  styles.dot,
-                  { backgroundColor: item.inStock ? "#22c55e" : colors.destructive },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.chipText,
-                  { color: item.inStock ? "#22c55e" : colors.destructive },
-                ]}
-              >
-                {item.inStock ? "In Stock" : "Out of Stock"}
-              </Text>
-            </View>
-          )}
-          {item.address && !isOnline && (
-            <View style={[styles.chip, { flexShrink: 1 }]}>
-              <Ionicons name="location-outline" size={12} color={colors.mutedForeground} />
-              <Text style={[styles.chipText, { color: colors.mutedForeground }]} numberOfLines={1}>
-                {item.address}
-              </Text>
-            </View>
-          )}
-        </View>
+        {item.deliveryTime && (
+          <View style={styles.deliveryChip}>
+            <Feather name="clock" size={12} color={colors.mutedForeground} />
+            <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
+              {item.deliveryTime}
+            </Text>
+          </View>
+        )}
+
+        {item.address && !isOnline && (
+          <View style={styles.addressRow}>
+            <Ionicons name="location-outline" size={12} color={colors.mutedForeground} />
+            <Text style={[styles.chipText, { color: colors.mutedForeground, flex: 1 }]} numberOfLines={1}>
+              {item.address}
+            </Text>
+          </View>
+        )}
 
         {item.description && (
           <Text style={[styles.description, { color: colors.mutedForeground }]} numberOfLines={2}>
@@ -180,6 +204,7 @@ export function StoreCard({ item }: StoreCardProps) {
         )}
       </View>
 
+      {/* Footer actions */}
       <View style={[styles.footer, { borderTopColor: colors.border }]}>
         {!isOnline && item.address && (
           <Pressable
@@ -206,14 +231,36 @@ export function StoreCard({ item }: StoreCardProps) {
 
 const styles = StyleSheet.create({
   card: { marginHorizontal: 16, marginBottom: 12 },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 14,
-    paddingBottom: 0,
+
+  // Image
+  imageStrip: {
+    height: 160,
+    borderBottomWidth: 1,
+    overflow: "hidden",
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+    position: "relative",
   },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1 },
+  productImage: { width: "100%", height: "100%" },
+  imgPlaceholder: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  imgPlaceholderText: { fontSize: 12 },
+  bookmarkBtn: { position: "absolute", top: 10, right: 10 },
+  bookmarkBg: { padding: 7, borderRadius: 20 },
+
+  // Badges
+  badgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    flexWrap: "wrap",
+  },
   typeBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -230,9 +277,14 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 20,
   },
+  stockChip: { flexDirection: "row", alignItems: "center", gap: 5 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  stockText: { fontSize: 11, fontWeight: "600" as const },
   distText: { fontSize: 11, fontWeight: "700" as const },
   badgeText: { fontSize: 11, fontWeight: "600" as const },
-  body: { padding: 14, paddingTop: 10, gap: 7 },
+
+  // Body
+  body: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4, gap: 6 },
   storeName: { fontSize: 17, fontWeight: "700" as const, letterSpacing: -0.3 },
   productName: { fontSize: 13, lineHeight: 18 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 2 },
@@ -240,11 +292,12 @@ const styles = StyleSheet.create({
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   ratingText: { fontSize: 13, fontWeight: "600" as const },
   reviewCount: { fontSize: 12 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 2 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 4 },
-  chipText: { fontSize: 12, flexShrink: 1 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  deliveryChip: { flexDirection: "row", alignItems: "center", gap: 4 },
+  addressRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  chipText: { fontSize: 12 },
   description: { fontSize: 12, lineHeight: 17, marginTop: 2 },
+
+  // Footer
   footer: {
     flexDirection: "row",
     gap: 10,
