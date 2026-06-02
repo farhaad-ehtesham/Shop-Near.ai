@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "@/hooks/useColors";
 import { ChatMessage } from "@/types";
 
@@ -15,14 +15,8 @@ export function ChatBubble({ message }: ChatBubbleProps) {
   return (
     <View style={[styles.row, isUser ? styles.userRow : styles.aiRow]}>
       {!isUser && (
-        <View
-          style={[styles.avatar, { backgroundColor: colors.primary }]}
-        >
-          <MaterialCommunityIcons
-            name="robot-excited-outline"
-            size={14}
-            color="#fff"
-          />
+        <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
+          <Ionicons name="sparkles" size={14} color="#fff" />
         </View>
       )}
       <View
@@ -30,10 +24,7 @@ export function ChatBubble({ message }: ChatBubbleProps) {
           styles.bubble,
           { borderRadius: 18 },
           isUser
-            ? {
-                backgroundColor: colors.primary,
-                borderBottomRightRadius: 4,
-              }
+            ? { backgroundColor: colors.primary, borderBottomRightRadius: 4 }
             : {
                 backgroundColor: colors.glassBackground,
                 borderColor: colors.glassBorder,
@@ -42,12 +33,7 @@ export function ChatBubble({ message }: ChatBubbleProps) {
               },
         ]}
       >
-        <Text
-          style={[
-            styles.text,
-            { color: isUser ? "#fff" : colors.foreground },
-          ]}
-        >
+        <Text style={[styles.text, { color: isUser ? "#fff" : colors.foreground }]}>
           {message.content}
         </Text>
       </View>
@@ -72,10 +58,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  bubble: {
-    maxWidth: "76%",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
+  bubble: { maxWidth: "76%", paddingHorizontal: 14, paddingVertical: 10 },
   text: { fontSize: 15, lineHeight: 22 },
 });

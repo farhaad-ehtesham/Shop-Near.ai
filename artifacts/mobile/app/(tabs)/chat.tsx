@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fetch } from "expo/fetch";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
@@ -146,11 +146,7 @@ export default function ChatScreen() {
             <View
               style={[styles.avatar, { backgroundColor: colors.primary }]}
             >
-              <MaterialCommunityIcons
-                name="robot-excited-outline"
-                size={18}
-                color="#fff"
-              />
+              <Ionicons name="sparkles" size={18} color="#fff" />
             </View>
             <View style={styles.headerInfo}>
               <Text
@@ -190,11 +186,7 @@ export default function ChatScreen() {
                       { backgroundColor: colors.primary, width: 28, height: 28, borderRadius: 14 },
                     ]}
                   >
-                    <MaterialCommunityIcons
-                      name="robot-excited-outline"
-                      size={13}
-                      color="#fff"
-                    />
+                    <Ionicons name="sparkles" size={13} color="#fff" />
                   </View>
                   <View
                     style={[

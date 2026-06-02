@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { TrendingCard } from "@/components/TrendingCard";
@@ -72,11 +72,7 @@ export default function HomeScreen() {
               },
             ]}
           >
-            <MaterialCommunityIcons
-              name="robot-outline"
-              size={15}
-              color={colors.primary}
-            />
+            <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
             <Text style={[styles.aiBadgeText, { color: colors.primary }]}>
               Powered by AI
             </Text>
@@ -107,7 +103,7 @@ export default function HomeScreen() {
         {/* Trending */}
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <MaterialCommunityIcons name="fire" size={18} color="#fb923c" />
+            <Ionicons name="flame" size={18} color="#fb923c" />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               Trending Now
             </Text>
@@ -189,7 +185,7 @@ export default function HomeScreen() {
                   router.push({ pathname: "/(tabs)/search", params: { product: cat.name } });
                 }}
               >
-                <MaterialCommunityIcons name={cat.icon} size={24} color={cat.color} />
+                <Ionicons name={cat.icon} size={24} color={cat.color} />
                 <Text style={[styles.catName, { color: colors.foreground }]}>{cat.name}</Text>
               </Pressable>
             ))}

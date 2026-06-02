@@ -12,7 +12,7 @@ import {
 import { router } from "expo-router";
 import { useAuth, useUser } from "@clerk/expo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { GlassCard } from "@/components/GlassCard";
 import { useColors } from "@/hooks/useColors";
@@ -218,7 +218,7 @@ export default function ProfileScreen() {
               ))}
             </View>
             <Pressable onPress={() => setEditingMeasurements(true)} style={[styles.editBtn, { borderColor: colors.border }]}>
-              <MaterialCommunityIcons name="pencil-outline" size={14} color={colors.mutedForeground} />
+              <Ionicons name="create-outline" size={14} color={colors.mutedForeground} />
               <Text style={[styles.editBtnText, { color: colors.mutedForeground }]}>Edit sizes</Text>
             </Pressable>
           </GlassCard>

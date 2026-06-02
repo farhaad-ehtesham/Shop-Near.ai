@@ -85,13 +85,14 @@ export const FILTER_OPTIONS: { key: FilterType; label: string }[] = [
   { key: "physical_only", label: "Physical Stores" },
 ];
 
+// All icons use Ionicons names — reliable on Android Expo Go
 export const HOME_CATEGORIES = [
-  { id: "1", name: "Electronics", icon: "laptop" as const, color: "#60a5fa" },
-  { id: "2", name: "Fashion", icon: "hanger" as const, color: "#f472b6" },
-  { id: "3", name: "Gaming", icon: "gamepad-variant" as const, color: "#a78bfa" },
-  { id: "4", name: "Groceries", icon: "food-apple" as const, color: "#4ade80" },
-  { id: "5", name: "Sports", icon: "bike" as const, color: "#fb923c" },
-  { id: "6", name: "Books", icon: "book-open-variant" as const, color: "#fbbf24" },
-  { id: "7", name: "Beauty", icon: "face-woman" as const, color: "#e879f9" },
-  { id: "8", name: "Home", icon: "sofa" as const, color: "#94a3b8" },
+  { id: "1", name: "Electronics", icon: "laptop-outline" as const, color: "#60a5fa" },
+  { id: "2", name: "Fashion", icon: "shirt-outline" as const, color: "#f472b6" },
+  { id: "3", name: "Gaming", icon: "game-controller-outline" as const, color: "#a78bfa" },
+  { id: "4", name: "Groceries", icon: "nutrition-outline" as const, color: "#4ade80" },
+  { id: "5", name: "Sports", icon: "bicycle-outline" as const, color: "#fb923c" },
+  { id: "6", name: "Books", icon: "book-outline" as const, color: "#fbbf24" },
+  { id: "7", name: "Beauty", icon: "flower-outline" as const, color: "#e879f9" },
+  { id: "8", name: "Home", icon: "home-outline" as const, color: "#94a3b8" },
 ];

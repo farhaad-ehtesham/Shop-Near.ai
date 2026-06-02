@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons, Feather } from "@expo/vector-icons";
 import { useColors } from "@/hooks/useColors";
 
 interface TrendingCardProps {
@@ -27,14 +27,14 @@ export function TrendingCard({ name, category, searches, onPress }: TrendingCard
       ]}
     >
       <View style={[styles.iconWrap, { backgroundColor: "rgba(251,146,60,0.15)" }]}>
-        <MaterialCommunityIcons name="trending-up" size={18} color="#fb923c" />
+        <Feather name="trending-up" size={18} color="#fb923c" />
       </View>
       <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={2}>
         {name}
       </Text>
       <Text style={[styles.category, { color: colors.accent }]}>{category}</Text>
       <View style={styles.searchRow}>
-        <MaterialCommunityIcons name="magnify" size={11} color={colors.mutedForeground} />
+        <Ionicons name="search" size={11} color={colors.mutedForeground} />
         <Text style={[styles.searches, { color: colors.mutedForeground }]}>{searches}</Text>
       </View>
     </Pressable>

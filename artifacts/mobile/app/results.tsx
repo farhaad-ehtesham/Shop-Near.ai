@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { router, useLocalSearchParams, Stack } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { StoreCard } from "@/components/StoreCard";
 import { FilterBar } from "@/components/FilterBar";
@@ -138,7 +138,7 @@ export default function ResultsScreen() {
           <View style={styles.headerRight}>
             {hasMeasurements && (
               <View style={[styles.sizesBadge, { backgroundColor: "rgba(34,197,94,0.12)" }]}>
-                <MaterialCommunityIcons name="ruler" size={11} color={colors.primary} />
+                <Ionicons name="resize-outline" size={11} color={colors.primary} />
                 <Text style={[styles.sizesBadgeText, { color: colors.primary }]}>Sized</Text>
               </View>
             )}
