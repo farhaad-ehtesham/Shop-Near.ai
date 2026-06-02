@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, StyleSheet, View } from "react-native";
+import { Animated, Platform, StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+
+const native = Platform.OS !== "web";
 
 export function AnimatedBackground({ children }: { children: React.ReactNode }) {
   const glow1 = useRef(new Animated.Value(0.3)).current;
@@ -9,14 +11,14 @@ export function AnimatedBackground({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     Animated.loop(
       Animated.sequence([
-        Animated.timing(glow1, { toValue: 0.6, duration: 5000, useNativeDriver: true }),
-        Animated.timing(glow1, { toValue: 0.3, duration: 5000, useNativeDriver: true }),
+        Animated.timing(glow1, { toValue: 0.6, duration: 5000, useNativeDriver: native }),
+        Animated.timing(glow1, { toValue: 0.3, duration: 5000, useNativeDriver: native }),
       ])
     ).start();
     Animated.loop(
       Animated.sequence([
-        Animated.timing(glow2, { toValue: 0.35, duration: 7000, useNativeDriver: true }),
-        Animated.timing(glow2, { toValue: 0.1, duration: 7000, useNativeDriver: true }),
+        Animated.timing(glow2, { toValue: 0.35, duration: 7000, useNativeDriver: native }),
+        Animated.timing(glow2, { toValue: 0.1, duration: 7000, useNativeDriver: native }),
       ])
     ).start();
   }, []);
