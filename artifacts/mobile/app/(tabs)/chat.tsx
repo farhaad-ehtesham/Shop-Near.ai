@@ -272,7 +272,7 @@ export default function ChatScreen() {
                 styles.sendBtn,
                 {
                   backgroundColor: input.trim()
-                    ? colors.primary
+                    ? colors.foreground
                     : colors.muted,
                   borderRadius: 22,
                 },
@@ -280,7 +280,7 @@ export default function ChatScreen() {
               onPress={() => sendMessage()}
               disabled={!input.trim() || streaming}
             >
-              <Ionicons name="send" size={18} color="#fff" />
+              <Ionicons name="send" size={18} color={colors.background} />
             </Pressable>
           </View>
         </View>

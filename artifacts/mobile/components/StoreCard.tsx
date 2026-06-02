@@ -45,27 +45,17 @@ export function StoreCard({ item }: StoreCardProps) {
   function handleDirections() {
     const address = item.address;
     if (!address) return;
-
-    // Use AI-provided map URL if available, otherwise build platform-specific URL
     const encoded = encodeURIComponent(address);
-
     if (Platform.OS === "ios") {
-      // Apple Maps native deep link — always available on iOS
-      const mapsUrl = `maps://?daddr=${encoded}`;
-      Linking.openURL(mapsUrl).catch(() => {
-        // Fallback to Google Maps web
-        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encoded}`);
-      });
+      Linking.openURL(`maps://?daddr=${encoded}`).catch(() =>
+        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encoded}`)
+      );
     } else if (Platform.OS === "android") {
-      // Android geo: URI — opens Google Maps or any navigation app
-      const geoUrl = `geo:0,0?q=${encoded}`;
-      Linking.openURL(geoUrl).catch(() => {
-        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encoded}`);
-      });
+      Linking.openURL(`geo:0,0?q=${encoded}`).catch(() =>
+        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encoded}`)
+      );
     } else {
-      // Web — open Google Maps in a new tab
-      const webUrl = item.mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encoded}`;
-      Linking.openURL(webUrl);
+      Linking.openURL(item.mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encoded}`);
     }
   }
 
@@ -81,26 +71,26 @@ export function StoreCard({ item }: StoreCardProps) {
               {
                 backgroundColor: isOnline
                   ? "rgba(59,130,246,0.12)"
-                  : "rgba(34,197,94,0.12)",
+                  : "rgba(255,255,255,0.07)",
               },
             ]}
           >
             <Ionicons
               name={isOnline ? "globe-outline" : "storefront-outline"}
               size={11}
-              color={isOnline ? colors.accent : colors.primary}
+              color={isOnline ? colors.accent : colors.mutedForeground}
             />
             <Text
               style={[
                 styles.badgeText,
-                { color: isOnline ? colors.accent : colors.primary },
+                { color: isOnline ? colors.accent : colors.mutedForeground },
               ]}
             >
               {isOnline ? "Online" : "Physical"}
             </Text>
           </View>
           {!isOnline && item.distance && (
-            <View style={[styles.distBadge, { backgroundColor: "rgba(255,255,255,0.06)" }]}>
+            <View style={[styles.distBadge, { backgroundColor: "rgba(34,197,94,0.1)" }]}>
               <Ionicons name="navigate" size={10} color={colors.primary} />
               <Text style={[styles.distText, { color: colors.primary }]}>{item.distance}</Text>
             </View>
@@ -110,7 +100,7 @@ export function StoreCard({ item }: StoreCardProps) {
           <Ionicons
             name={saved ? "bookmark" : "bookmark-outline"}
             size={20}
-            color={saved ? colors.primary : colors.mutedForeground}
+            color={saved ? colors.warning : colors.mutedForeground}
           />
         </Pressable>
       </View>
@@ -125,7 +115,7 @@ export function StoreCard({ item }: StoreCardProps) {
 
         <View style={styles.metaRow}>
           {item.price != null ? (
-            <Text style={[styles.price, { color: colors.accent }]}>
+            <Text style={[styles.price, { color: colors.foreground }]}>
               {item.currency ?? "$"}{item.price.toLocaleString()}
             </Text>
           ) : (
@@ -133,7 +123,7 @@ export function StoreCard({ item }: StoreCardProps) {
           )}
           {item.rating != null && (
             <View style={styles.ratingRow}>
-              <Ionicons name="star" size={13} color={colors.warning} />
+              <Ionicons name="star" size={13} color="#fbbf24" />
               <Text style={[styles.ratingText, { color: colors.foreground }]}>
                 {item.rating.toFixed(1)}
               </Text>
@@ -160,13 +150,13 @@ export function StoreCard({ item }: StoreCardProps) {
               <View
                 style={[
                   styles.dot,
-                  { backgroundColor: item.inStock ? colors.success : colors.destructive },
+                  { backgroundColor: item.inStock ? "#22c55e" : colors.destructive },
                 ]}
               />
               <Text
                 style={[
                   styles.chipText,
-                  { color: item.inStock ? colors.success : colors.destructive },
+                  { color: item.inStock ? "#22c55e" : colors.destructive },
                 ]}
               >
                 {item.inStock ? "In Stock" : "Out of Stock"}
@@ -174,7 +164,7 @@ export function StoreCard({ item }: StoreCardProps) {
             </View>
           )}
           {item.address && !isOnline && (
-            <View style={styles.chip}>
+            <View style={[styles.chip, { flexShrink: 1 }]}>
               <Ionicons name="location-outline" size={12} color={colors.mutedForeground} />
               <Text style={[styles.chipText, { color: colors.mutedForeground }]} numberOfLines={1}>
                 {item.address}
@@ -196,16 +186,18 @@ export function StoreCard({ item }: StoreCardProps) {
             style={[styles.actionBtn, { borderColor: colors.border }]}
             onPress={handleDirections}
           >
-            <Ionicons name="navigate-outline" size={14} color={colors.primary} />
-            <Text style={[styles.actionText, { color: colors.primary }]}>Directions</Text>
+            <Ionicons name="navigate-outline" size={14} color={colors.mutedForeground} />
+            <Text style={[styles.actionText, { color: colors.mutedForeground }]}>Directions</Text>
           </Pressable>
         )}
         <Pressable
-          style={[styles.buyBtn, { backgroundColor: colors.primary }]}
+          style={[styles.buyBtn, { backgroundColor: colors.foreground }]}
           onPress={handleBuy}
         >
-          <Ionicons name="cart-outline" size={15} color="#fff" />
-          <Text style={styles.buyText}>{isOnline ? "Buy Online" : "Visit Store"}</Text>
+          <Ionicons name="cart-outline" size={15} color={colors.background} />
+          <Text style={[styles.buyText, { color: colors.background }]}>
+            {isOnline ? "Buy Online" : "Visit Store"}
+          </Text>
         </Pressable>
       </View>
     </GlassCard>
@@ -249,7 +241,7 @@ const styles = StyleSheet.create({
   ratingText: { fontSize: 13, fontWeight: "600" as const },
   reviewCount: { fontSize: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 2 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 4 },
   chipText: { fontSize: 12, flexShrink: 1 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   description: { fontSize: 12, lineHeight: 17, marginTop: 2 },
@@ -270,7 +262,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
   },
-  actionText: { fontSize: 13, fontWeight: "600" as const },
+  actionText: { fontSize: 13, fontWeight: "500" as const },
   buyBtn: {
     flex: 1,
     flexDirection: "row",
@@ -280,5 +272,5 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 20,
   },
-  buyText: { color: "#fff", fontSize: 14, fontWeight: "600" as const },
+  buyText: { fontSize: 14, fontWeight: "600" as const },
 });

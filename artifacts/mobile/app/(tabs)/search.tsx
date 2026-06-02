@@ -10,7 +10,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { SearchInput } from "@/components/SearchInput";
@@ -88,10 +87,10 @@ export default function SearchScreen() {
         </Text>
 
         {savedLocation && (
-          <View style={[styles.savedBanner, { backgroundColor: "rgba(34,197,94,0.1)", borderColor: "rgba(34,197,94,0.25)" }]}>
+          <View style={[styles.savedBanner, { backgroundColor: "rgba(255,255,255,0.05)", borderColor: colors.glassBorder }]}>
             <Ionicons name="location" size={14} color={colors.primary} />
-            <Text style={[styles.savedBannerText, { color: colors.primary }]}>
-              Using your saved location
+            <Text style={[styles.savedBannerText, { color: colors.mutedForeground }]}>
+              Using saved location
             </Text>
           </View>
         )}
@@ -99,7 +98,7 @@ export default function SearchScreen() {
         {/* Location */}
         <GlassCard style={styles.card}>
           <View style={styles.cardHeader}>
-            <Ionicons name="location" size={16} color={colors.primary} />
+            <Ionicons name="location" size={16} color={colors.mutedForeground} />
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>Your Location</Text>
           </View>
           <View style={styles.fields}>
@@ -134,7 +133,7 @@ export default function SearchScreen() {
         {/* Product */}
         <GlassCard style={styles.card}>
           <View style={styles.cardHeader}>
-            <Ionicons name="bag-handle" size={16} color={colors.primary} />
+            <Ionicons name="bag-handle" size={16} color={colors.mutedForeground} />
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>What to Buy</Text>
           </View>
           <SearchInput
@@ -176,17 +175,17 @@ export default function SearchScreen() {
         <Pressable
           onPress={handleSearch}
           disabled={!canSearch}
-          style={[styles.btn, { opacity: canSearch ? 1 : 0.35 }]}
+          style={[
+            styles.btn,
+            {
+              backgroundColor: canSearch ? colors.foreground : colors.muted,
+              borderRadius: colors.radius,
+              opacity: canSearch ? 1 : 0.4,
+            },
+          ]}
         >
-          <LinearGradient
-            colors={["#22c55e", "#16a34a"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={[styles.btnInner, { borderRadius: colors.radius }]}
-          >
-            <Ionicons name="search" size={20} color="#fff" />
-            <Text style={styles.btnText}>Search with AI</Text>
-          </LinearGradient>
+          <Ionicons name="search" size={20} color={colors.background} />
+          <Text style={[styles.btnText, { color: colors.background }]}>Search with AI</Text>
         </Pressable>
       </KeyboardAwareScrollView>
     </AnimatedBackground>
@@ -206,7 +205,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
   },
-  savedBannerText: { fontSize: 13, fontWeight: "500" as const },
+  savedBannerText: { fontSize: 13 },
   card: { gap: 12 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
   cardTitle: { fontSize: 15, fontWeight: "600" as const },
@@ -218,13 +217,13 @@ const styles = StyleSheet.create({
   suggestions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   sugChip: { paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1 },
   sugText: { fontSize: 13 },
-  btn: { marginTop: 4, borderRadius: 16, overflow: "hidden" },
-  btnInner: {
+  btn: {
+    marginTop: 4,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
     paddingVertical: 17,
   },
-  btnText: { color: "#fff", fontSize: 17, fontWeight: "700" as const },
+  btnText: { fontSize: 17, fontWeight: "700" as const },
 });

@@ -59,7 +59,7 @@ export default function HomeScreen() {
             <Text style={[styles.logo, { color: colors.primary }]}>
               ShopNear
             </Text>
-            <Text style={[styles.logoAi, { color: colors.foreground }]}>
+            <Text style={[styles.logoSub, { color: colors.mutedForeground }]}>
               AI Shopping Assistant
             </Text>
           </View>
@@ -67,7 +67,7 @@ export default function HomeScreen() {
             style={[
               styles.aiBadge,
               {
-                backgroundColor: "rgba(34,197,94,0.15)",
+                backgroundColor: "rgba(34,197,94,0.1)",
                 borderColor: colors.glassBorder,
               },
             ]}
@@ -95,19 +95,19 @@ export default function HomeScreen() {
           ]}
           onPress={() => router.push("/(tabs)/search")}
         >
-          <Ionicons name="search" size={20} color={colors.primary} />
+          <Ionicons name="search" size={20} color={colors.mutedForeground} />
           <Text style={[styles.heroText, { color: colors.mutedForeground }]}>
             What are you looking for?
           </Text>
-          <View style={[styles.aiPill, { backgroundColor: colors.primary }]}>
-            <Text style={styles.aiPillText}>Search</Text>
+          <View style={[styles.searchPill, { backgroundColor: colors.foreground }]}>
+            <Text style={[styles.searchPillText, { color: colors.background }]}>Search</Text>
           </View>
         </Pressable>
 
         {/* Trending */}
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <MaterialCommunityIcons name="fire" size={18} color={colors.primary} />
+            <MaterialCommunityIcons name="fire" size={18} color="#fb923c" />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               Trending Now
             </Text>
@@ -134,7 +134,7 @@ export default function HomeScreen() {
         {recentSearches.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionRow}>
-              <Ionicons name="time-outline" size={17} color={colors.primary} />
+              <Ionicons name="time-outline" size={17} color={colors.mutedForeground} />
               <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
                 Recent Searches
               </Text>
@@ -147,7 +147,7 @@ export default function HomeScreen() {
                   noPad
                 >
                   <View style={styles.recentInner}>
-                    <Ionicons name="search" size={15} color={colors.primary} />
+                    <Ionicons name="search" size={15} color={colors.mutedForeground} />
                     <View style={styles.recentText}>
                       <Text style={[styles.recentProduct, { color: colors.foreground }]}>
                         {recent.query.product}
@@ -167,7 +167,7 @@ export default function HomeScreen() {
         {/* Categories */}
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <MaterialCommunityIcons name="view-grid-outline" size={17} color={colors.primary} />
+            <MaterialCommunityIcons name="view-grid-outline" size={17} color={colors.mutedForeground} />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               Browse Categories
             </Text>
@@ -189,7 +189,7 @@ export default function HomeScreen() {
                   router.push({ pathname: "/(tabs)/search", params: { product: cat.name } });
                 }}
               >
-                <MaterialCommunityIcons name={cat.icon} size={24} color={colors.primary} />
+                <MaterialCommunityIcons name={cat.icon} size={24} color={cat.color} />
                 <Text style={[styles.catName, { color: colors.foreground }]}>{cat.name}</Text>
               </Pressable>
             ))}
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   logo: { fontSize: 30, fontWeight: "800" as const, letterSpacing: -0.8 },
-  logoAi: { fontSize: 13, opacity: 0.6, marginTop: 2 },
+  logoSub: { fontSize: 13, marginTop: 2 },
   aiBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -232,8 +232,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   heroText: { flex: 1, fontSize: 15 },
-  aiPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14 },
-  aiPillText: { color: "#fff", fontSize: 12, fontWeight: "700" as const },
+  searchPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 14,
+  },
+  searchPillText: { fontSize: 13, fontWeight: "700" as const },
   section: { marginBottom: 28 },
   sectionRow: {
     flexDirection: "row",
