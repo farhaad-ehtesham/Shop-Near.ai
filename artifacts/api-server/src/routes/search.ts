@@ -119,6 +119,16 @@ IMAGE URL RULES (very important):
   * Gaming keyboard: https://loremflickr.com/300/300/keyboard,gaming,product
 - Use 2–3 specific descriptive keywords in the loremflickr URL matching the exact product
 
+BRAND ACCURACY RULES (critical):
+1. First determine whether the query names a SPECIFIC BRAND or branded model (e.g. "Nike Air Force 1", "iPhone 16 Pro", "Samsung TV", "Adidas Ultraboost") versus a GENERIC product category (e.g. "running shoes", "office chair", "smartphone").
+2. For BRANDED queries, EVERY returned store must be one that realistically carries that exact brand. Only include:
+   - The brand's own official / flagship / mono-brand stores
+   - Genuine multi-brand retailers, department stores, and marketplaces that actually stock that brand
+   - Authorized resellers and major online marketplaces that ship to the region
+3. For BRANDED queries, NEVER list a competitor mono-brand store that only sells its own house label (e.g. do NOT return Bata, Ndure, Service, or Chen One for a Nike search — they only sell their own brand and do not stock Nike).
+4. If genuine local stock for the brand is sparse in that city, lean toward authorized resellers and online marketplaces rather than inventing stores that would not realistically carry the brand. It is fine to return fewer physical stores in that case.
+5. For GENERIC (non-branded) category queries, use the normal mix of local and online stores as described in the general rules — do NOT over-restrict these searches.
+
 ORDERING RULES (critical):
 1. Physical stores: sort by distanceKm ascending (closest first — the user wants the nearest option)
 2. Physical store distances must be realistic for the city (0.3 km – 15 km range); use actual neighbourhood knowledge
