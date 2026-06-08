@@ -26,6 +26,9 @@ app.use(
   }),
 );
 app.use(cors());
+// Larger JSON limit only for the image-identify route (base64 product photos);
+// all other routes keep the conservative default to limit DoS surface.
+app.use("/api/identify", express.json({ limit: "12mb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

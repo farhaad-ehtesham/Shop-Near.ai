@@ -1,2 +1,1 @@
-- [api-server testing](api-server-testing.md) — mount routes in isolation (logger worker hangs); search brand-accuracy tests are live-LLM, gated on GROQ_API_KEY, word-boundary matched.
-- [Android Expo Go icons](android-expo-go-icons.md) — blank/missing in-app icons on Android usually = outdated Expo Go bundling stale fonts; fix deps + full reload.
+- [Groq vision support](groq-vision.md) — default llama-3.3 models are text-only; use llama-4-scout for image input via openai SDK image_url parts.

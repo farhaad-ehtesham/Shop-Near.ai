@@ -28,7 +28,14 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ShopNear AI uses your photos to identify products you want to shop for.",
+          "cameraPermission": "ShopNear AI uses your camera to identify products you want to shop for."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

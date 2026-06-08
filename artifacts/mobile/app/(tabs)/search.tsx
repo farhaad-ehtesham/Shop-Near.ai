@@ -5,17 +5,21 @@ import {
   StyleSheet,
   Pressable,
   Platform,
+  ActivityIndicator,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as ImagePicker from "expo-image-picker";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { SearchInput } from "@/components/SearchInput";
 import { GlassCard } from "@/components/GlassCard";
 import { useColors } from "@/hooks/useColors";
 import { useApp } from "@/context/AppContext";
+
+const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 const SUGGESTIONS = [
   "iPhone 16 Pro",
@@ -37,6 +41,8 @@ export default function SearchScreen() {
   const [city, setCity] = useState(savedLocation?.city ?? "");
   const [area, setArea] = useState(savedLocation?.area ?? "");
   const [product, setProduct] = useState(params.product ?? "");
+  const [identifying, setIdentifying] = useState(false);
+  const [identifyError, setIdentifyError] = useState<string | null>(null);
 
   useEffect(() => {
     if (params.product) setProduct(params.product);
@@ -64,6 +70,73 @@ export default function SearchScreen() {
         product: product.trim(),
       },
     });
+  }
+
+  async function pickFromCamera() {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) {
+      setIdentifyError("Camera permission is required to take a photo.");
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 0.5,
+      base64: true,
+    });
+    handlePickerResult(result);
+  }
+
+  async function pickFromLibrary() {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      setIdentifyError("Photo library permission is required to pick a photo.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 0.5,
+      base64: true,
+    });
+    handlePickerResult(result);
+  }
+
+  function handlePickerResult(result: ImagePicker.ImagePickerResult) {
+    if (result.canceled) return;
+    const asset = result.assets[0];
+    if (!asset?.base64) {
+      setIdentifyError("Could not read that image. Please try another.");
+      return;
+    }
+    const mime = asset.mimeType ?? "image/jpeg";
+    identifyProduct(`data:${mime};base64,${asset.base64}`);
+  }
+
+  async function identifyProduct(dataUri: string) {
+    setIdentifying(true);
+    setIdentifyError(null);
+    try {
+      const res = await fetch(`${API_BASE}/identify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataUri }),
+      });
+      if (!res.ok) throw new Error(`Status ${res.status}`);
+      const data = (await res.json()) as { identified: boolean; product: string };
+      if (data.identified && data.product) {
+        setProduct(data.product);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else {
+        setIdentifyError(
+          "Couldn't identify a product in that photo. Try a clearer shot or type it in."
+        );
+      }
+    } catch {
+      setIdentifyError("Photo search failed. Please try again.");
+    } finally {
+      setIdentifying(false);
+    }
   }
 
   return (
@@ -148,6 +221,64 @@ export default function SearchScreen() {
           <Text style={[styles.hint, { color: colors.mutedForeground }]}>
             Can be vague ("gaming setup") or specific ("Samsung Galaxy S26 Ultra")
           </Text>
+
+          <View style={styles.orRow}>
+            <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.orText, { color: colors.mutedForeground }]}>
+              or search by photo
+            </Text>
+            <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+          </View>
+
+          {identifying ? (
+            <View
+              style={[
+                styles.identifying,
+                { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
+              ]}
+            >
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={[styles.identifyingText, { color: colors.mutedForeground }]}>
+                Identifying product...
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.photoRow}>
+              <Pressable
+                onPress={pickFromCamera}
+                style={[
+                  styles.photoBtn,
+                  { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
+                ]}
+              >
+                <Ionicons name="camera-outline" size={18} color={colors.primary} />
+                <Text style={[styles.photoBtnText, { color: colors.foreground }]}>
+                  Take Photo
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={pickFromLibrary}
+                style={[
+                  styles.photoBtn,
+                  { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
+                ]}
+              >
+                <Ionicons name="images-outline" size={18} color={colors.primary} />
+                <Text style={[styles.photoBtnText, { color: colors.foreground }]}>
+                  Upload Photo
+                </Text>
+              </Pressable>
+            </View>
+          )}
+
+          {identifyError && !identifying && (
+            <View style={styles.identifyError}>
+              <Ionicons name="alert-circle-outline" size={14} color={colors.primary} />
+              <Text style={[styles.identifyErrorText, { color: colors.mutedForeground }]}>
+                {identifyError}
+              </Text>
+            </View>
+          )}
         </GlassCard>
 
         {/* Suggestions */}
@@ -213,6 +344,33 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 10 },
   halfInput: { flex: 1 },
   hint: { fontSize: 12, marginTop: 2 },
+  orRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 4 },
+  orLine: { flex: 1, height: 1 },
+  orText: { fontSize: 12, fontWeight: "500" as const },
+  photoRow: { flexDirection: "row", gap: 10 },
+  photoBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 13,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  photoBtnText: { fontSize: 14, fontWeight: "600" as const },
+  identifying: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  identifyingText: { fontSize: 14, fontWeight: "500" as const },
+  identifyError: { flexDirection: "row", alignItems: "center", gap: 6 },
+  identifyErrorText: { fontSize: 12, flex: 1, lineHeight: 17 },
   sugLabel: { fontSize: 12, fontWeight: "500" as const, paddingLeft: 4 },
   suggestions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   sugChip: { paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1 },
