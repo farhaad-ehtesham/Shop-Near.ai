@@ -1,1 +1,2 @@
-- [Android Expo Go vector icons](android-expo-go-icons.md) — icons blank on Android but fine on iOS/web → align Expo deps (esp. expo-font), prefer Ionicons/Feather, update Android Expo Go.
+- [api-server testing](api-server-testing.md) — mount routes in isolation (logger worker hangs); search brand-accuracy tests are live-LLM, gated on GROQ_API_KEY, word-boundary matched.
+- [Android Expo Go icons](android-expo-go-icons.md) — blank/missing in-app icons on Android usually = outdated Expo Go bundling stale fonts; fix deps + full reload.
