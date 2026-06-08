@@ -1,3 +1,9 @@
+export type RetailerType =
+  | "official"
+  | "authorized_reseller"
+  | "multi_brand"
+  | "marketplace";
+
 export interface StoreResult {
   id: string;
   storeName: string;
@@ -13,6 +19,7 @@ export interface StoreResult {
   mapUrl: string | null;
   website: string | null;
   storeType: "online" | "physical";
+  retailerType: RetailerType | null;
   description: string | null;
   imageUrl: string | null;
   deliveryTime: string | null;

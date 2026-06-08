@@ -100,6 +100,7 @@ Return ONLY a valid JSON object with this exact structure:
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=123+Main+St+City",
       "website": "https://example.com",
       "storeType": "physical",
+      "retailerType": "official",
       "description": "Brief description, mention specific location landmark, deal, or stock status",
       "imageUrl": "https://loremflickr.com/300/300/iphone,smartphone,product",
       "deliveryTime": null
@@ -128,6 +129,15 @@ BRAND ACCURACY RULES (critical):
 3. For BRANDED queries, NEVER list a competitor mono-brand store that only sells its own house label (e.g. do NOT return Bata, Ndure, Service, or Chen One for a Nike search — they only sell their own brand and do not stock Nike).
 4. If genuine local stock for the brand is sparse in that city, lean toward authorized resellers and online marketplaces rather than inventing stores that would not realistically carry the brand. It is fine to return fewer physical stores in that case.
 5. For GENERIC (non-branded) category queries, use the normal mix of local and online stores as described in the general rules — do NOT over-restrict these searches.
+
+RETAILER RELATIONSHIP RULES (retailerType field):
+1. For BRANDED queries ONLY, set "retailerType" on EVERY result to describe how that store relates to the searched brand. Use exactly one of these string values:
+   - "official" — the brand's own official / flagship / mono-brand store (e.g. the Nike Store for a Nike search, Apple Store for an iPhone search)
+   - "authorized_reseller" — an authorized dealer / certified reseller that officially carries the brand
+   - "multi_brand" — a multi-brand retailer or department store that stocks the brand alongside many others
+   - "marketplace" — a marketplace where third-party sellers offer the brand (Amazon, eBay, Daraz, etc.)
+2. For GENERIC (non-branded) category queries, set "retailerType" to null for every result — the distinction is not meaningful there.
+3. Choose the single most accurate value for each store. When unsure between authorized_reseller and multi_brand, pick the one that best matches the store's real-world business model.
 
 ORDERING RULES (critical):
 1. Physical stores: sort by distanceKm ascending (closest first — the user wants the nearest option)
@@ -165,10 +175,19 @@ GENERAL RULES:
     const parsed = JSON.parse(content);
 
     // Ensure every result has an imageUrl — apply server-side fallback
+    const VALID_RETAILER_TYPES = [
+      "official",
+      "authorized_reseller",
+      "multi_brand",
+      "marketplace",
+    ];
     if (Array.isArray(parsed.results)) {
       parsed.results = parsed.results.map((r: any) => ({
         ...r,
         imageUrl: r.imageUrl ?? fallbackImageUrl,
+        retailerType: VALID_RETAILER_TYPES.includes(r.retailerType)
+          ? r.retailerType
+          : null,
       }));
     }
 

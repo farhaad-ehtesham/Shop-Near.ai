@@ -4,12 +4,42 @@ import { Ionicons, Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { GlassCard } from "./GlassCard";
 import { useColors } from "@/hooks/useColors";
-import { StoreResult } from "@/types";
+import { StoreResult, RetailerType } from "@/types";
 import { useApp } from "@/context/AppContext";
 
 interface StoreCardProps {
   item: StoreResult;
 }
+
+const RETAILER_META: Record<
+  RetailerType,
+  { label: string; icon: keyof typeof Ionicons.glyphMap; color: string; bg: string }
+> = {
+  official: {
+    label: "Official store",
+    icon: "checkmark-circle",
+    color: "#22c55e",
+    bg: "rgba(34,197,94,0.12)",
+  },
+  authorized_reseller: {
+    label: "Authorized reseller",
+    icon: "shield-checkmark",
+    color: "#3b82f6",
+    bg: "rgba(59,130,246,0.12)",
+  },
+  multi_brand: {
+    label: "Multi-brand retailer",
+    icon: "pricetags",
+    color: "#a78bfa",
+    bg: "rgba(167,139,250,0.12)",
+  },
+  marketplace: {
+    label: "Marketplace",
+    icon: "cart",
+    color: "#fb923c",
+    bg: "rgba(251,146,60,0.12)",
+  },
+};
 
 export function StoreCard({ item }: StoreCardProps) {
   const colors = useColors();
@@ -62,6 +92,7 @@ export function StoreCard({ item }: StoreCardProps) {
 
   const isOnline = item.storeType === "online";
   const showImage = !!(item.imageUrl);
+  const retailer = item.retailerType ? RETAILER_META[item.retailerType] : null;
 
   return (
     <GlassCard style={styles.card} noPad>
@@ -97,6 +128,14 @@ export function StoreCard({ item }: StoreCardProps) {
 
       {/* Badges row */}
       <View style={styles.badgeRow}>
+        {retailer && (
+          <View style={[styles.typeBadge, { backgroundColor: retailer.bg }]}>
+            <Ionicons name={retailer.icon} size={11} color={retailer.color} />
+            <Text style={[styles.badgeText, { color: retailer.color }]}>
+              {retailer.label}
+            </Text>
+          </View>
+        )}
         <View
           style={[
             styles.typeBadge,
