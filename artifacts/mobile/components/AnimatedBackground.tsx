@@ -1,10 +1,12 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, Platform, StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { useColors } from "@/hooks/useColors";
 
 const native = Platform.OS !== "web";
 
 export function AnimatedBackground({ children }: { children: React.ReactNode }) {
+  const colors = useColors();
   const glow1 = useRef(new Animated.Value(0.3)).current;
   const glow2 = useRef(new Animated.Value(0.1)).current;
 
@@ -24,9 +26,9 @@ export function AnimatedBackground({ children }: { children: React.ReactNode }) 
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
-        colors={["#0d0f14", "#0f1a13", "#111318"]}
+        colors={[colors.gradient1, colors.gradient3, colors.gradient2] as [string, string, string]}
         style={StyleSheet.absoluteFill}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -47,7 +49,7 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
     borderRadius: 150,
-    backgroundColor: "rgba(34,197,94,0.2)",
+    backgroundColor: "rgba(46,204,113,0.18)",
     pointerEvents: "none",
   },
   glow2: {
@@ -57,7 +59,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 110,
-    backgroundColor: "rgba(59,130,246,0.12)",
+    backgroundColor: "rgba(59,130,246,0.10)",
     pointerEvents: "none",
   },
 });

@@ -240,6 +240,11 @@ export default function ProfileScreen() {
           <Ionicons name="log-out-outline" size={17} color={colors.destructive} />
           <Text style={[styles.signOutText, { color: colors.destructive }]}>Sign out</Text>
         </Pressable>
+
+        <Pressable onPress={() => router.push("/settings")} style={styles.settingsLink}>
+          <Ionicons name="settings-outline" size={13} color={colors.mutedForeground} />
+          <Text style={[styles.settingsLinkText, { color: colors.mutedForeground }]}>App Settings</Text>
+        </Pressable>
       </ScrollView>
     </AnimatedBackground>
   );
@@ -409,4 +414,6 @@ const styles = StyleSheet.create({
   clearBtnText: { fontSize: 14 },
   signOutBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, borderRadius: 14, paddingVertical: 14 },
   signOutText: { fontSize: 15, fontWeight: "600" as const },
+  settingsLink: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, opacity: 0.45, paddingVertical: 6 },
+  settingsLinkText: { fontSize: 12 },
 });

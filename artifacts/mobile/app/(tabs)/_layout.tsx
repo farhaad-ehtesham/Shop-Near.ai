@@ -8,6 +8,7 @@ import React from "react";
 import { Platform, StyleSheet, View, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
+import { useThemeContext } from "@/context/ThemeContext";
 
 function NativeTabLayout() {
   return (
@@ -45,7 +46,9 @@ function ClassicTabLayout() {
   const colors = useColors();
   const colorScheme = useColorScheme();
   const safeAreaInsets = useSafeAreaInsets();
-  const isDark = colorScheme === "dark";
+  const { theme } = useThemeContext();
+  const effectiveScheme = theme === "system" ? (colorScheme ?? "dark") : theme;
+  const isDark = effectiveScheme === "dark";
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
 
