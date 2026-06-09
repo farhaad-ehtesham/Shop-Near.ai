@@ -20,17 +20,34 @@ stack points to `expo-router/entry.bundle` because everything is bundled there).
 **Icon fonts always trigger it** because they have no glyphs for B/E/S/b/s/w/y, so
 the observer can never detect them.
 
-**Why:** purely a web detection quirk; not a real load failure. Native is
-unaffected (no FontFaceObserver).
+**The actual leak source is `@expo/vector-icons`, not `useFonts`.**
+`useFonts` (`FontHooks.js` `useRuntimeFonts`) DOES `.catch()` its rejection into
+`error`, so it never leaks. But `@expo/vector-icons` `createIconSet.js` reads
+`Font.isLoaded(fontName)` in the icon component's constructor and, if false, runs
+`await Font.loadAsync(font)` in an **async `componentDidMount` with no `.catch()`**
+— React doesn't await that promise, so the observer rejection becomes the uncaught
+error. **Removing icon fonts from `useFonts` on web makes this WORSE**: `isLoaded`
+is then false on mount, so vector-icons runs its own uncaught load.
 
-**How to apply (two-part fix in `app/_layout.tsx`):**
-1. Don't pass icon fonts to `useFonts` on web — they render via the CSS
-   `@expo/vector-icons` injects automatically:
-   `...(Platform.OS === "web" ? {} : { ...Ionicons.font, ...Feather.font })`
-2. Add a web-only `window.addEventListener("unhandledrejection", ...)` that calls
-   `event.preventDefault()` when the reason message matches `/\d+ms timeout exceeded/`.
-   This catches any remaining slow-web-font cases. Keep the regex narrow so real
-   errors still surface.
+**`preventDefault()` alone does NOT work** — the web dev overlay's handler runs
+before a module-scope listener and shows the overlay regardless. Don't rely on it.
+
+**Why `Font.isLoaded` is the lever:** on web, `ExpoFontLoader.web.js` `isLoaded`
+and `getLoadedFonts` read the *injected `@font-face` CSS rules* — true the instant
+the CSS is injected, regardless of whether the observer resolves/rejects. And
+`loadAsync` injects that CSS synchronously before returning the observer promise.
+
+**How to apply (real fix in `app/_layout.tsx`):**
+Pre-load the icon fonts at **module scope** (web only), with an explicit
+`.catch()`, BEFORE the React tree renders:
+`void loadAsync({ ...Ionicons.font, ...Feather.font }).catch(() => {})`.
+This injects the `@font-face` CSS synchronously → `Font.isLoaded` returns true
+before any icon mounts → vector-icons skips its own uncaught load → and the
+`.catch()` absorbs the benign observer timeout. Keep icon fonts OUT of `useFonts`
+on web (they're now pre-loaded here). The `unhandledrejection`+`preventDefault`
+listener is kept only as a harmless backstop, NOT the primary fix.
+**Verify:** load web preview, wait >15s (rejection fires ~9-15s after load), then
+`refresh_all_logs` — screenshot only captures logs at the moment of capture.
 
 The stack trace pointing at `entry.bundle` is misleading — Metro inlines all
 modules. To find the real source, fetch the served bundle

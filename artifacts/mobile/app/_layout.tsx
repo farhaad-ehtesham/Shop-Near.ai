@@ -8,6 +8,7 @@ import {
 import { ClerkProvider, ClerkLoaded } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { loadAsync as loadFontsAsync } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
@@ -21,17 +22,31 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/context/AppContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
-// On web, expo-font detects font load via FontFaceObserver, which measures the
-// "BESbswy" test string and rejects with "<n>ms timeout exceeded" when it can't
-// detect the font (icon fonts have no glyphs for those letters; some web fonts
-// are slow). The @font-face CSS is injected synchronously, so fonts still render
-// — the rejection is benign but otherwise surfaces as an uncaught error in the
-// web dev overlay. Swallow only that specific rejection on web.
+// Web-only icon-font handling.
+//
+// On web, expo-font injects each font's @font-face CSS *synchronously* but then
+// returns a FontFaceObserver promise that confirms the load by measuring the
+// "BESbswy" test string. Icon fonts (Ionicons/Feather) have no glyphs for those
+// letters, so the observer never resolves and rejects with "<n>ms timeout
+// exceeded". @expo/vector-icons lazily calls Font.loadAsync() from its icon's
+// componentDidMount without a .catch(), so that rejection escapes as an uncaught
+// error in the web dev overlay (the icons themselves still render fine via CSS).
+//
+// Fix: pre-load the icon fonts here, at module scope, with an explicit .catch().
+// loadAsync injects the @font-face rule synchronously, which makes
+// Font.isLoaded() return true before any icon component mounts — so
+// @expo/vector-icons sees the font as loaded and never runs its own uncaught
+// load — while our .catch() absorbs the benign observer timeout. This runs once,
+// before the React tree renders, so it wins the race against the first icon.
 if (Platform.OS === "web" && typeof window !== "undefined") {
+  void loadFontsAsync({ ...Ionicons.font, ...Feather.font }).catch(() => {});
+
+  // Backstop: if a font-observer timeout ever surfaces through any other path,
+  // swallow only that exact, benign message (anchored match) so the dev overlay
+  // stays clean while real rejections still propagate.
   const w = window as typeof window & {
     __fontTimeoutHandlerInstalled?: boolean;
   };
-  // Guard against duplicate registration across Fast Refresh module re-evals.
   if (!w.__fontTimeoutHandlerInstalled) {
     w.__fontTimeoutHandlerInstalled = true;
     w.addEventListener("unhandledrejection", (event) => {
@@ -39,8 +54,6 @@ if (Platform.OS === "web" && typeof window !== "undefined") {
         typeof event.reason === "string"
           ? event.reason
           : (event.reason?.message ?? "");
-      // Anchored exact match so only the benign font observer timeout is
-      // suppressed — real rejections still surface.
       if (/^\d+ms timeout exceeded$/.test(message)) {
         event.preventDefault();
       }
@@ -78,11 +91,9 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    // Pre-load icon fonts on native so they render on Android. Skip on web:
-    // expo-font's FontFaceObserver detects load via the "BESbswy" test string,
-    // which icon fonts have no glyphs for, so it never resolves and rejects with
-    // a "6000ms timeout exceeded" unhandled rejection. On web @expo/vector-icons
-    // injects the @font-face via CSS automatically, so pre-loading isn't needed.
+    // Pre-load icon fonts on native so they render on Android. On web they are
+    // pre-loaded at module scope above (with a .catch() for the benign observer
+    // timeout), so they are intentionally excluded here.
     ...(Platform.OS === "web" ? {} : { ...Ionicons.font, ...Feather.font }),
   });
 

@@ -1,2 +1,2 @@
 - [Groq vision support](groq-vision.md) — default llama-3.3 models are text-only; use llama-4-scout for image input via openai SDK image_url parts.
-- [Expo web font timeout](expo-web-font-timeout.md) — expo-font's fontfaceobserver rejects with "Nms timeout exceeded" on web (icon fonts especially); benign, suppress on web + skip icon fonts in useFonts.
+- [Expo web font timeout](expo-web-font-timeout.md) — benign "Nms timeout exceeded" uncaught on web; real leak is @expo/vector-icons, fix = module-scope icon-font preload with .catch() (preventDefault alone fails).
