@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
+import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -19,6 +20,33 @@ import { Ionicons, Feather } from "@expo/vector-icons";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/context/AppContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+
+// On web, expo-font detects font load via FontFaceObserver, which measures the
+// "BESbswy" test string and rejects with "<n>ms timeout exceeded" when it can't
+// detect the font (icon fonts have no glyphs for those letters; some web fonts
+// are slow). The @font-face CSS is injected synchronously, so fonts still render
+// — the rejection is benign but otherwise surfaces as an uncaught error in the
+// web dev overlay. Swallow only that specific rejection on web.
+if (Platform.OS === "web" && typeof window !== "undefined") {
+  const w = window as typeof window & {
+    __fontTimeoutHandlerInstalled?: boolean;
+  };
+  // Guard against duplicate registration across Fast Refresh module re-evals.
+  if (!w.__fontTimeoutHandlerInstalled) {
+    w.__fontTimeoutHandlerInstalled = true;
+    w.addEventListener("unhandledrejection", (event) => {
+      const message =
+        typeof event.reason === "string"
+          ? event.reason
+          : (event.reason?.message ?? "");
+      // Anchored exact match so only the benign font observer timeout is
+      // suppressed — real rejections still surface.
+      if (/^\d+ms timeout exceeded$/.test(message)) {
+        event.preventDefault();
+      }
+    });
+  }
+}
 
 SplashScreen.preventAutoHideAsync();
 
@@ -50,9 +78,12 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    // Explicitly pre-load all icon fonts so they render on Android
-    ...Ionicons.font,
-    ...Feather.font,
+    // Pre-load icon fonts on native so they render on Android. Skip on web:
+    // expo-font's FontFaceObserver detects load via the "BESbswy" test string,
+    // which icon fonts have no glyphs for, so it never resolves and rejects with
+    // a "6000ms timeout exceeded" unhandled rejection. On web @expo/vector-icons
+    // injects the @font-face via CSS automatically, so pre-loading isn't needed.
+    ...(Platform.OS === "web" ? {} : { ...Ionicons.font, ...Feather.font }),
   });
 
   useEffect(() => {
