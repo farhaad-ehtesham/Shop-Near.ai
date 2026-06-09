@@ -5,7 +5,7 @@ export const openai = new OpenAI({
   baseURL: "https://api.groq.com/openai/v1",
 });
 
-export const CHAT_MODEL = "llama-3.3-70b-versatile";
+export const CHAT_MODEL = "openai/gpt-oss-120b";
 export const SEARCH_MODEL = "llama-3.3-70b-versatile";
 // Multimodal (vision-capable) Groq model used for identifying products from photos.
 export const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
