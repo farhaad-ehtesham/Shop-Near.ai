@@ -1,10 +1,11 @@
 /**
  * Brand-accuracy regression tests for the /search route.
  *
- * These are live integration tests: they issue real searches against the Groq
- * LLM and assert on the returned stores. They REQUIRE the GROQ_API_KEY
- * environment variable to be set — when it is absent the whole suite is skipped
- * (so it never fails in environments without a key). Run with:
+ * These are integration tests that verify search results. They can use either:
+ * - SerpAPI for real web search (requires SERPAPI_API_KEY)
+ * - Groq LLM for AI-estimated results (requires GROQ_API_KEY)
+ * 
+ * If neither API key is set, the suite is skipped. Run with:
  *
  *   pnpm --filter @workspace/api-server run test
  *
@@ -18,7 +19,9 @@ import express, { type Express } from "express";
 import request from "supertest";
 import searchRouter from "./search";
 
-const HAS_KEY = Boolean(process.env.GROQ_API_KEY);
+const HAS_SERPAPI_KEY = Boolean(process.env.SERPAPI_API_KEY);
+const HAS_GROQ_KEY = Boolean(process.env.GROQ_API_KEY);
+const HAS_KEY = HAS_SERPAPI_KEY || HAS_GROQ_KEY;
 
 // Single-brand retailers that only sell their own house label. None of these
 // stock other brands, so they must never appear for another brand's search.

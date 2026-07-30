@@ -24,6 +24,139 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /search:
+    post:
+      operationId: search
+      tags: [search]
+      summary: Search for products in local stores
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchParams"
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+  /chat:
+    post:
+      operationId: chat
+      tags: [chat]
+      summary: Chat with the shopping assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Chat stream
+          content:
+            text/event-stream:
+              schema:
+                type: object # SSE stream, individual events are JSON objects
+                properties:
+                  content:
+                    type: string
+                  done:
+                    type: boolean
+                  error:
+                    type: string
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+  /identify:
+    post:
+      operationId: identify
+      tags: [identify]
+      summary: Identify a product from an image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentifyRequest"
+      responses:
+        "200":
+          description: Identified product details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdentifyResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        "413":
+          description: Image too large
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        "502":
+          description: Bad gateway (AI response error)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
 components:
   schemas:
     HealthStatus:
@@ -33,4 +166,163 @@ components:
           type: string
       required:
         - status
+    SearchMeasurements:
+      type: object
+      properties:
+        age:
+          type: number
+        shoeSize:
+          type: string
+        shirtSize:
+          type: string
+        waistSize:
+          type: string
+        height:
+          type: string
+    SearchParams:
+      type: object
+      properties:
+        country:
+          type: string
+        city:
+          type: string
+        area:
+          type: string
+        product:
+          type: string
+        filters:
+          type: array
+          items:
+            type: string
+        measurements:
+          $ref: "#/components/schemas/SearchMeasurements"
+      required:
+        - country
+        - city
+        - product
+    StoreResult:
+      type: object
+      properties:
+        id:
+          type: string
+        storeName:
+          type: string
+        productName:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        distanceKm:
+          type: number
+          nullable: true
+        distance:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        rating:
+          type: number
+          nullable: true
+        reviewCount:
+          type: number
+          nullable: true
+        inStock:
+          type: boolean
+        address:
+          type: string
+          nullable: true
+        mapUrl:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+        storeType:
+          type: string
+          enum: ["physical", "online"]
+        retailerType:
+          type: string
+          enum: ["official", "authorized_reseller", "multi_brand", "marketplace"]
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+        deliveryTime:
+          type: string
+          nullable: true
+      required:
+        - id
+        - storeName
+        - productName
+        - price
+        - currency
+        - inStock
+        - storeType
+        - imageUrl
+    SearchResponse:
+      type: object
+      properties:
+        query:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoreResult"
+        aiEstimated:
+          type: boolean
+      required:
+        - query
+        - results
+    ChatMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: ["user", "assistant"]
+        content:
+          type: string
+      required:
+        - role
+        - content
+    ChatRequest:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+      required:
+        - messages
+    IdentifyRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: byte
+          description: Base64 encoded image data URI
+      required:
+        - image
+    IdentifyResponse:
+      type: object
+      properties:
+        identified:
+          type: boolean
+        product:
+          type: string
+        brand:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+      required:
+        - identified
+        - product
 

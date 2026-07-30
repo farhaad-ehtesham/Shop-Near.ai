@@ -7,6 +7,7 @@ import {
   Platform,
   ActivityIndicator,
   Pressable,
+  Linking,
 } from "react-native";
 import { router, useLocalSearchParams, Stack } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,6 +38,7 @@ export default function ResultsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<FilterType[]>([]);
+  const [aiEstimated, setAiEstimated] = useState(false);
 
   useEffect(() => {
     if (params.product && params.country && params.city) {
@@ -75,6 +77,7 @@ export default function ResultsScreen() {
       if (!res.ok) throw new Error(`Status ${res.status}`);
       const data = await res.json();
       setResults(data.results ?? []);
+      setAiEstimated(data.aiEstimated ?? false);
     } catch {
       setError("Search failed. Please try again.");
     } finally {
@@ -97,14 +100,13 @@ export default function ResultsScreen() {
     if (filters.includes("online_only")) list = online;
     else if (filters.includes("physical_only")) list = physical;
 
-    if (filters.includes("cheapest") && !filters.includes("closest")) {
+    if (filters.includes("cheapest")) {
       list = [...list].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
     } else if (filters.includes("best_rated")) {
       list = [...list].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     } else if (filters.includes("closest")) {
-      // physical sorted by km, online after
       const ph = [...list.filter((r) => r.storeType === "physical")].sort(
-        (a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999)
+        (a, b) => (b.rating ?? 0) - (a.rating ?? 0)
       );
       const on = list.filter((r) => r.storeType === "online");
       list = [...ph, ...on];
@@ -114,6 +116,23 @@ export default function ResultsScreen() {
   })();
 
   const hasMeasurements = measurements && Object.values(measurements).some(Boolean);
+
+  function openMapView() {
+    const physicalStores = results.filter((r) => r.storeType === "physical" && r.lat && r.lng);
+    if (physicalStores.length === 0) {
+      if (results.length > 0) {
+        const center = `${params.city}, ${params.country}`;
+        Linking.openURL(`https://www.openstreetmap.org/search?query=${encodeURIComponent(center)}`);
+      }
+      return;
+    }
+    const centerLat = physicalStores.reduce((s, r) => s + (r.lat ?? 0), 0) / physicalStores.length;
+    const centerLng = physicalStores.reduce((s, r) => s + (r.lng ?? 0), 0) / physicalStores.length;
+    const markers = physicalStores
+      .map((r) => `mlat0=${r.lat}&mlon0=${r.lng}#map=14/${centerLat}/${centerLng}`)
+      .join("&");
+    Linking.openURL(`https://www.openstreetmap.org/?${markers}`);
+  }
 
   return (
     <AnimatedBackground>
@@ -143,14 +162,28 @@ export default function ResultsScreen() {
               </View>
             )}
             {!loading && results.length > 0 && (
-              <View style={[styles.countBadge, { backgroundColor: "rgba(34,197,94,0.15)", borderColor: colors.glassBorder }]}>
-                <Text style={[styles.countText, { color: colors.primary }]}>{results.length}</Text>
-              </View>
+              <>
+                <Pressable onPress={openMapView} style={[styles.mapBtn, { borderColor: colors.glassBorder }]}>
+                  <Ionicons name="map-outline" size={14} color={colors.primary} />
+                </Pressable>
+                <View style={[styles.countBadge, { backgroundColor: "rgba(34,197,94,0.15)", borderColor: colors.glassBorder }]}>
+                  <Text style={[styles.countText, { color: colors.primary }]}>{results.length}</Text>
+                </View>
+              </>
             )}
           </View>
         </View>
 
         <FilterBar selected={filters} onToggle={toggleFilter} />
+
+        {aiEstimated && !loading && (
+          <View style={[styles.aiBanner, { backgroundColor: "rgba(251,146,60,0.12)", borderColor: colors.glassBorder }]}>
+            <Ionicons name="sparkles" size={14} color={colors.primary} />
+            <Text style={[styles.aiBannerText, { color: colors.primary }]}>
+              AI-estimated results — real store data requires a SerpAPI key
+            </Text>
+          </View>
+        )}
 
         {loading && (
           <View style={styles.center}>
@@ -233,8 +266,21 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   sizesBadgeText: { fontSize: 10, fontWeight: "700" as const },
+  mapBtn: { paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, borderWidth: 1 },
   countBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1 },
   countText: { fontSize: 13, fontWeight: "700" as const },
+  aiBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginHorizontal: 16,
+    marginTop: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  aiBannerText: { fontSize: 12, flex: 1, lineHeight: 16 },
   sortNote: {
     flexDirection: "row",
     alignItems: "center",

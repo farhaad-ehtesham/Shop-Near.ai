@@ -12,6 +12,8 @@ export interface StoreResult {
   currency: string | null;
   distanceKm: number | null;
   distance: string | null;
+  lat: number | null;
+  lng: number | null;
   rating: number | null;
   reviewCount: number | null;
   inStock: boolean | null;

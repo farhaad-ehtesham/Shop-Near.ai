@@ -77,16 +77,17 @@ export function StoreCard({ item }: StoreCardProps) {
     const address = item.address;
     if (!address) return;
     const encoded = encodeURIComponent(address);
+    const osmUrl = item.mapUrl ?? `https://www.openstreetmap.org/search?query=${encoded}`;
     if (Platform.OS === "ios") {
       Linking.openURL(`maps://?daddr=${encoded}`).catch(() =>
-        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encoded}`)
+        Linking.openURL(osmUrl)
       );
     } else if (Platform.OS === "android") {
       Linking.openURL(`geo:0,0?q=${encoded}`).catch(() =>
-        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encoded}`)
+        Linking.openURL(osmUrl)
       );
     } else {
-      Linking.openURL(item.mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encoded}`);
+      Linking.openURL(osmUrl);
     }
   }
 
@@ -160,10 +161,12 @@ export function StoreCard({ item }: StoreCardProps) {
             {isOnline ? "Online" : "Physical"}
           </Text>
         </View>
-        {!isOnline && item.distance && (
-          <View style={[styles.distBadge, { backgroundColor: "rgba(34,197,94,0.1)" }]}>
-            <Ionicons name="navigate" size={10} color={colors.primary} />
-            <Text style={[styles.distText, { color: colors.primary }]}>{item.distance}</Text>
+        {!isOnline && (
+          <View style={[styles.distBadge, { backgroundColor: item.distance ? "rgba(34,197,94,0.1)" : "rgba(255,255,255,0.05)" }]}>
+            <Ionicons name="navigate" size={10} color={item.distance ? colors.primary : colors.mutedForeground} />
+            <Text style={[styles.distText, { color: item.distance ? colors.primary : colors.mutedForeground }]}>
+              {item.distance ?? "Distance N/A"}
+            </Text>
           </View>
         )}
         {item.inStock != null && (

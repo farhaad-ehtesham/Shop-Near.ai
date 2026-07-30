@@ -1,4 +1,6 @@
 import { openai, SEARCH_MODEL } from "./openai";
+import { performSerpApiSearch } from "./serpapi-search";
+import { logger } from "./logger";
 
 const CLOTHING_KEYWORDS = [
   "shirt", "t-shirt", "tshirt", "blouse", "top", "hoodie", "jacket", "coat",
@@ -54,6 +56,8 @@ export interface StoreResult {
   currency: string;
   distanceKm: number | null;
   distance: string | null;
+  lat: number | null;
+  lng: number | null;
   rating: number | null;
   reviewCount: number | null;
   inStock: boolean;
@@ -75,6 +79,7 @@ export interface StoreResult {
 export interface SearchResponse {
   query: string;
   results: StoreResult[];
+  aiEstimated?: boolean;
 }
 
 const VALID_RETAILER_TYPES = [
@@ -85,15 +90,41 @@ const VALID_RETAILER_TYPES = [
 ];
 
 /**
- * Runs an AI-backed store/price search for a product in a given location and
- * returns the parsed result set. Shared by the /search route and the chat
- * assistant's tool-calling flow so both produce identical, grounded results.
+ * Runs a real-world store/price search for a product in a given location.
+ * Attempts real web search via SerpAPI first, then falls back to AI-estimated results.
+ * Shared by the /search route and the chat assistant's tool-calling flow so both
+ * produce identical, grounded results.
  */
 export async function performSearch(
   params: SearchParams,
 ): Promise<SearchResponse> {
   const { country, city, area, product, filters, measurements } = params;
 
+  const location = [area, city, country].filter(Boolean).join(", ");
+
+  // Try real search via SerpAPI first
+  logger.info({ product, location }, "Attempting SerpAPI search");
+  const serpApiResult = await performSerpApiSearch(params);
+  
+  if (serpApiResult && serpApiResult.results.length > 0) {
+    logger.info({ count: serpApiResult.results.length }, "SerpAPI returned real results");
+    return { ...serpApiResult, aiEstimated: false };
+  }
+
+  // Fallback to AI-estimated results if SerpAPI is unavailable or returns no results
+  logger.info({ product, location }, "Falling back to AI-estimated results");
+  const aiResult = await performAISearch(params);
+  return { ...aiResult, aiEstimated: true };
+}
+
+/**
+ * AI-estimated search fallback when real data is unavailable.
+ * Generates plausible results using LLM reasoning.
+ */
+async function performAISearch(
+  params: SearchParams,
+): Promise<SearchResponse> {
+  const { country, city, area, product, filters, measurements } = params;
   const location = [area, city, country].filter(Boolean).join(", ");
   const wantsClosest = filters?.includes("closest");
   const isClothing = isClothingSearch(product);
@@ -121,7 +152,7 @@ export async function performSearch(
     messages: [
       {
         role: "system",
-        content: `You are ShopNear AI. Given a product and location, generate realistic store search results as JSON.
+        content: `You are ShopNear AI. Given a product and location, generate *AI-estimated* store search results as JSON (DO NOT claim to use a "live store database").
 
 Return ONLY a valid JSON object with this exact structure:
 {
@@ -133,13 +164,15 @@ Return ONLY a valid JSON object with this exact structure:
       "productName": "Full Product Name with model/variant",
       "price": 299.99,
       "currency": "USD",
-      "distanceKm": 1.2,
-      "distance": "1.2 km away",
+      "distanceKm": null,
+      "distance": null,
+      "lat": 40.7128,
+      "lng": -74.006,
       "rating": 4.5,
       "reviewCount": 1250,
       "inStock": true,
       "address": "123 Main St, Neighbourhood, City",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=123+Main+St+City",
+      "mapUrl": "https://www.openstreetmap.org/search?query=123+Main+St+City",
       "website": "https://example.com",
       "storeType": "physical",
       "retailerType": "official",
@@ -182,10 +215,10 @@ RETAILER RELATIONSHIP RULES (retailerType field):
 3. Choose the single most accurate value for each store. When unsure between authorized_reseller and multi_brand, pick the one that best matches the store's real-world business model.
 
 ORDERING RULES (critical):
-1. Physical stores: sort by distanceKm ascending (closest first — the user wants the nearest option)
-2. Physical store distances must be realistic for the city (0.3 km – 15 km range); use actual neighbourhood knowledge
-3. Online stores: list after all physical stores, sorted by price ascending
-4. Do NOT mix physical and online — physical first, then online
+1. Physical stores listed first, online stores after
+2. Physical stores: sort by rating descending (best rated first)
+3. Online stores: sorted by price ascending (cheapest first)
+4. Include realistic lat/lng coordinates for the city for physical stores
 
 GENERAL RULES:
 - Generate 4-5 physical stores + 2-3 online shops = 7-8 total results
@@ -197,7 +230,7 @@ GENERAL RULES:
 - storeType must be "physical" or "online"
 - distanceKm and distance must be null for online stores
 - deliveryTime is only for online stores (e.g. "2-3 business days")
-- mapUrl: for physical stores, build a Google Maps search URL for the address; null for online
+- mapUrl: for physical stores, build an OpenStreetMap search URL for the address; null for online
 - Warn about unreliable stores in description if applicable${sizeContext}`,
       },
       {

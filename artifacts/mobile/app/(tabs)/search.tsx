@@ -6,12 +6,14 @@ import {
   Pressable,
   Platform,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
+import * as Location from "expo-location";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { SearchInput } from "@/components/SearchInput";
@@ -43,6 +45,7 @@ export default function SearchScreen() {
   const [product, setProduct] = useState(params.product ?? "");
   const [identifying, setIdentifying] = useState(false);
   const [identifyError, setIdentifyError] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     if (params.product) setProduct(params.product);
@@ -57,6 +60,34 @@ export default function SearchScreen() {
   }, [savedLocation]);
 
   const canSearch = !!(country.trim() && city.trim() && product.trim());
+
+  async function handleUseMyLocation() {
+    setLocating(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Permission denied", "Allow location access to auto-fill your city.");
+        return;
+      }
+      const loc = await Location.getCurrentPositionAsync({});
+      const { latitude, longitude } = loc.coords;
+      const [addr] = await Location.reverseGeocodeAsync({ latitude, longitude });
+      if (addr) {
+        const detectedCity = addr.city || addr.subregion || addr.region || "";
+        const detectedCountry = addr.country || "";
+        const detectedArea = addr.district || addr.street || "";
+        if (detectedCity) setCity(detectedCity);
+        if (detectedCountry) setCountry(detectedCountry);
+        if (detectedArea) setArea(detectedArea);
+        setSavedLocation({ country: detectedCountry, city: detectedCity, area: detectedArea || undefined });
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    } catch {
+      Alert.alert("Location failed", "Could not detect your location. Type it manually.");
+    } finally {
+      setLocating(false);
+    }
+  }
 
   function handleSearch() {
     if (!canSearch) return;
@@ -173,6 +204,14 @@ export default function SearchScreen() {
           <View style={styles.cardHeader}>
             <Ionicons name="location" size={16} color={colors.mutedForeground} />
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>Your Location</Text>
+            {locating ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Pressable onPress={handleUseMyLocation} style={styles.locateBtn}>
+                <Ionicons name="locate-outline" size={14} color={colors.primary} />
+                <Text style={[styles.locateText, { color: colors.primary }]}>Detect</Text>
+              </Pressable>
+            )}
           </View>
           <View style={styles.fields}>
             <View style={styles.row}>
@@ -339,6 +378,8 @@ const styles = StyleSheet.create({
   savedBannerText: { fontSize: 13 },
   card: { gap: 12 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
+  locateBtn: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: "auto" },
+  locateText: { fontSize: 12, fontWeight: "600" as const },
   cardTitle: { fontSize: 15, fontWeight: "600" as const },
   fields: { gap: 10 },
   row: { flexDirection: "row", gap: 10 },
