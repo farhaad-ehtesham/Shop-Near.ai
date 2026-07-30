@@ -7,7 +7,6 @@ import {
   Platform,
   ActivityIndicator,
   Pressable,
-  Linking,
 } from "react-native";
 import { router, useLocalSearchParams, Stack } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,11 +15,12 @@ import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { StoreCard } from "@/components/StoreCard";
 import { FilterBar } from "@/components/FilterBar";
 import { GlassCard } from "@/components/GlassCard";
+import { MapModal } from "@/components/MapModal";
 import { useColors } from "@/hooks/useColors";
 import { useApp } from "@/context/AppContext";
 import { StoreResult, FilterType } from "@/types";
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = process.env.EXPO_PUBLIC_API_URL || `http://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 export default function ResultsScreen() {
   const colors = useColors();
@@ -39,6 +39,7 @@ export default function ResultsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<FilterType[]>([]);
   const [aiEstimated, setAiEstimated] = useState(false);
+  const [mapVisible, setMapVisible] = useState(false);
 
   useEffect(() => {
     if (params.product && params.country && params.city) {
@@ -118,21 +119,18 @@ export default function ResultsScreen() {
   const hasMeasurements = measurements && Object.values(measurements).some(Boolean);
 
   function openMapView() {
-    const physicalStores = results.filter((r) => r.storeType === "physical" && r.lat && r.lng);
-    if (physicalStores.length === 0) {
-      if (results.length > 0) {
-        const center = `${params.city}, ${params.country}`;
-        Linking.openURL(`https://www.openstreetmap.org/search?query=${encodeURIComponent(center)}`);
-      }
-      return;
-    }
-    const centerLat = physicalStores.reduce((s, r) => s + (r.lat ?? 0), 0) / physicalStores.length;
-    const centerLng = physicalStores.reduce((s, r) => s + (r.lng ?? 0), 0) / physicalStores.length;
-    const markers = physicalStores
-      .map((r) => `mlat0=${r.lat}&mlon0=${r.lng}#map=14/${centerLat}/${centerLng}`)
-      .join("&");
-    Linking.openURL(`https://www.openstreetmap.org/?${markers}`);
+    setMapVisible(true);
   }
+
+  const mapStores = results.filter((r) => r.storeType === "physical" && r.lat && r.lng);
+  const mapCenter = (() => {
+    if (mapStores.length > 0) {
+      const lat = mapStores.reduce((s, r) => s + (r.lat ?? 0), 0) / mapStores.length;
+      const lng = mapStores.reduce((s, r) => s + (r.lng ?? 0), 0) / mapStores.length;
+      return { lat, lng };
+    }
+    return { lat: 40.7128, lng: -74.006 };
+  })();
 
   return (
     <AnimatedBackground>
@@ -237,6 +235,13 @@ export default function ResultsScreen() {
             }
           />
         )}
+        <MapModal
+          visible={mapVisible}
+          onClose={() => setMapVisible(false)}
+          stores={mapStores}
+          centerLat={mapCenter.lat}
+          centerLng={mapCenter.lng}
+        />
       </View>
     </AnimatedBackground>
   );

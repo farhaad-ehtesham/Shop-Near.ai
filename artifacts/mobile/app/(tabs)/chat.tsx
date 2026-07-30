@@ -19,7 +19,7 @@ import { ChatBubble } from "@/components/ChatBubble";
 import { useColors } from "@/hooks/useColors";
 import { ChatMessage } from "@/types";
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = process.env.EXPO_PUBLIC_API_URL || `http://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 const WELCOME: ChatMessage = {
   id: "welcome",

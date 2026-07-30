@@ -21,7 +21,7 @@ import { GlassCard } from "@/components/GlassCard";
 import { useColors } from "@/hooks/useColors";
 import { useApp } from "@/context/AppContext";
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = process.env.EXPO_PUBLIC_API_URL || `http://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 const SUGGESTIONS = [
   "iPhone 16 Pro",

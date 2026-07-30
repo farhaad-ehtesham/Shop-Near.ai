@@ -63,19 +63,35 @@ export default function HomeScreen() {
               AI Shopping Assistant
             </Text>
           </View>
-          <View
-            style={[
-              styles.aiBadge,
-              {
-                backgroundColor: "rgba(34,197,94,0.1)",
-                borderColor: colors.glassBorder,
-              },
-            ]}
-          >
-            <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
-            <Text style={[styles.aiBadgeText, { color: colors.primary }]}>
-              Powered by AI
-            </Text>
+          <View style={styles.headerBadges}>
+            <View
+              style={[
+                styles.aiBadge,
+                {
+                  backgroundColor: "rgba(34,197,94,0.1)",
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
+              <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
+              <Text style={[styles.aiBadgeText, { color: colors.primary }]}>
+                Powered by AI
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.demoBadge,
+                {
+                  backgroundColor: "rgba(251,146,60,0.1)",
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
+              <Ionicons name="cube-outline" size={14} color="#fb923c" />
+              <Text style={[styles.demoBadgeText, { color: "#fb923c" }]}>
+                Demo Ready
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -99,6 +115,14 @@ export default function HomeScreen() {
             <Text style={[styles.searchPillText, { color: colors.background }]}>Search</Text>
           </View>
         </Pressable>
+
+        {/* Demo Callout */}
+        <View style={[styles.demoCallout, { borderColor: "rgba(251,146,60,0.2)" }]}>
+          <Ionicons name="rocket-outline" size={15} color="#fb923c" />
+          <Text style={[styles.demoCalloutText, { color: colors.mutedForeground }]}>
+            Works immediately with demo data — no API keys needed
+          </Text>
+        </View>
 
         {/* Trending */}
         <View style={styles.section}>
@@ -208,6 +232,7 @@ const styles = StyleSheet.create({
   },
   logo: { fontSize: 30, fontWeight: "800" as const, letterSpacing: -0.8 },
   logoSub: { fontSize: 13, marginTop: 2 },
+  headerBadges: { flexDirection: "row", alignItems: "center", gap: 6 },
   aiBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -218,6 +243,29 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   aiBadgeText: { fontSize: 11, fontWeight: "600" as const },
+  demoBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  demoBadgeText: { fontSize: 10, fontWeight: "600" as const },
+  demoCallout: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginHorizontal: 20,
+    marginBottom: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    backgroundColor: "rgba(251,146,60,0.04)",
+  },
+  demoCalloutText: { fontSize: 12, flex: 1, lineHeight: 16 },
   heroSearch: {
     marginHorizontal: 16,
     marginBottom: 28,

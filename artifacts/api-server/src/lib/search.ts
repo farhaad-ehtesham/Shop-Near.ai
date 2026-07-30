@@ -1,5 +1,6 @@
 import { openai, SEARCH_MODEL } from "./openai";
 import { performSerpApiSearch } from "./serpapi-search";
+import { performDemoSearch } from "./demo-search";
 import { logger } from "./logger";
 
 const CLOTHING_KEYWORDS = [
@@ -109,6 +110,17 @@ export async function performSearch(
   if (serpApiResult && serpApiResult.results.length > 0) {
     logger.info({ count: serpApiResult.results.length }, "SerpAPI returned real results");
     return { ...serpApiResult, aiEstimated: false };
+  }
+
+  // When DEMO_MODE is enabled or no AI API key is configured, return demo data
+  const demoMode = process.env["DEMO_MODE"] === "true";
+  const aiKey = process.env["AI_API_KEY"] || process.env["GROQ_API_KEY"] || "";
+  const aiKeyMissing = !aiKey || aiKey === "missing-key";
+
+  if (demoMode || aiKeyMissing) {
+    logger.info({ product, location }, "Using demo mode");
+    const demoResult = performDemoSearch(params);
+    return { ...demoResult, aiEstimated: true };
   }
 
   // Fallback to AI-estimated results if SerpAPI is unavailable or returns no results
